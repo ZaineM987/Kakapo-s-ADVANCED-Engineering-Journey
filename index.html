@@ -1,0 +1,2344 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kākāpō's Advanced Engineering Journey</title>
+
+    <!-- Tailwind CSS CDN (HTTPS) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Tone.js Web Audio Synthesizer CDN (HTTPS) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <!-- Macron-Verified Typography: Lora (700 Serif Headings) + Inter (Clean UI & Body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* =====================================================================
+           QA PHASE 6 MOBILE ERGONOMICS & MACRON-VERIFIED TYPOGRAPHY
+           ===================================================================== */
+        html, body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #ecf7f2;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            width: 100%; height: 100%;
+            overflow: hidden;
+            touch-action: pan-y;
+            user-select: none;
+            -webkit-user-select: none;
+            color: #134e4a;
+        }
+
+        /* Lock Serif Headings to Lora's native 700 weight to prevent faux-bold macron shifting */
+        .font-serif-heading, h1, h2, h3 {
+            font-family: 'Lora', Georgia, serif;
+            font-weight: 700 !important;
+            font-synthesis: none;
+            line-height: 1.25;
+        }
+
+        /* Soft Pounamu / Aotearoa Fern-Mist Botanical Grid */
+        .pounamu-grid {
+            background-color: #ecf7f2;
+            background-size: 40px 40px;
+            background-image:
+                linear-gradient(to right, rgba(16, 185, 129, 0.14) 1.5px, transparent 1.5px),
+                linear-gradient(to bottom, rgba(16, 185, 129, 0.14) 1.5px, transparent 1.5px);
+            z-index: 0;
+        }
+
+        /* Ambient Animations */
+        .animate-float {
+            animation: float 3.2s ease-in-out infinite;
+            transform-origin: bottom center;
+        }
+        @keyframes float {
+            0% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-12px) scale(1.03); }
+            100% { transform: translateY(0px) scale(1); }
+        }
+
+        .animate-bounce-fast {
+            animation: bounce-fast 0.55s infinite;
+        }
+        @keyframes bounce-fast {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-18px); }
+        }
+
+        .animate-pulse-glow {
+            animation: pulse-glow 2.4s infinite alternate;
+        }
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 12px rgba(16, 185, 129, 0.18); }
+            100% { box-shadow: 0 0 26px rgba(13, 148, 136, 0.36); }
+        }
+
+        /* Tactile Game Buttons - QA Phase 6 pan-y preserved */
+        .game-btn {
+            box-shadow: 0 5px 0px rgba(15, 76, 66, 0.16);
+            transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.2s ease, border-color 0.2s ease;
+            touch-action: pan-y;
+        }
+        .game-btn:active:not(:disabled) {
+            transform: translateY(4px) !important;
+            box-shadow: 0 1px 0px rgba(15, 76, 66, 0.16) !important;
+        }
+        .level-locked {
+            filter: grayscale(85%) opacity(0.58);
+            pointer-events: none;
+        }
+
+        /* Gentle Diagnostic Error Shake */
+        .error-shake {
+            animation: shake 0.42s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(4px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-7px, 0, 0); }
+            40%, 60% { transform: translate3d(7px, 0, 0); }
+        }
+
+        /* Screen Transitions */
+        .screen-container {
+            transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.55s ease-in-out;
+        }
+        .slide-in-right { transform: translateX(0%); opacity: 1; pointer-events: auto; }
+        .slide-out-left { transform: translateX(-100%); opacity: 0; pointer-events: none; }
+        .slide-out-right { transform: translateX(100%); opacity: 0; pointer-events: none; }
+
+        /* Eco-Engineering Confetti Particles */
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            animation: pop 0.85s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+            z-index: 100;
+        }
+        @keyframes pop {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(1.45) rotate(var(--rot)); opacity: 0; }
+        }
+
+        /* Star Progress Tracker (Mastery-Driven) */
+        .star-filled {
+            filter: grayscale(0%) opacity(1) drop-shadow(0 0 4px rgba(245, 158, 11, 0.55));
+            transform: scale(1.1);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .star-empty {
+            filter: grayscale(100%) opacity(0.26);
+            transform: scale(0.9);
+            transition: all 0.3s;
+        }
+
+        /* QA Phase 6 Smooth Smartphone Scroll System */
+        .scroll-area {
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+            touch-action: pan-y !important;
+            overflow-y: auto;
+            overflow-x: hidden;
+            height: 100%;
+        }
+        .scroll-area * {
+            touch-action: pan-y;
+        }
+        .scroll-area::-webkit-scrollbar { width: 8px; }
+        .scroll-area::-webkit-scrollbar-track { background: rgba(16, 185, 129, 0.1); border-radius: 8px; }
+        .scroll-area::-webkit-scrollbar-thumb {
+            background: rgba(13, 148, 136, 0.45);
+            border-radius: 8px;
+            border: 2px solid transparent;
+            background-clip: padding-box;
+        }
+
+        /* Active TTS Visual Modality Highlight (Prompt, Option Cards & Feedback) */
+        .tts-active {
+            box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.45) !important;
+            border-color: #d97706 !important;
+            transform: scale(1.015);
+            transition: all 0.25s ease-in-out;
+        }
+
+        /* Speech Bubble Pointer */
+        .speech-bubble { position: relative; }
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 18px 18px 0;
+            border-style: solid;
+            border-color: #ffffff transparent transparent transparent;
+            display: block;
+            width: 0;
+            z-index: 1;
+        }
+        .speech-bubble::before {
+            content: '';
+            position: absolute;
+            bottom: -24px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 22px 22px 0;
+            border-style: solid;
+            border-color: #99f6e4 transparent transparent transparent;
+            display: block;
+            width: 0;
+            z-index: 0;
+        }
+
+        /* Botanical & Engineering Ambient Elements */
+        .fern-cloud {
+            position: absolute;
+            opacity: 0.18;
+            animation: drift linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+        @keyframes drift {
+            from { transform: translateX(-20vw); }
+            to { transform: translateX(120vw); }
+        }
+
+        .aotearoa-sun {
+            position: absolute;
+            top: 8%;
+            right: 12%;
+            width: 96px;
+            height: 96px;
+            background: #fde047;
+            border-radius: 50%;
+            box-shadow: 0 0 55px rgba(250, 204, 21, 0.65);
+            animation: pulse-sun 4.5s infinite alternate;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.72;
+        }
+        @keyframes pulse-sun {
+            0% { transform: scale(1); box-shadow: 0 0 38px rgba(250, 204, 21, 0.55); }
+            100% { transform: scale(1.1); box-shadow: 0 0 75px rgba(253, 224, 71, 0.85); }
+        }
+
+        .tree-sway {
+            display: inline-block;
+            animation: sway 4.5s ease-in-out infinite alternate;
+            transform-origin: bottom center;
+        }
+        @keyframes sway {
+            0% { transform: rotate(-3deg); }
+            100% { transform: rotate(3deg); }
+        }
+
+        #level-visual div { font-size: 3.75rem !important; line-height: 1 !important; }
+        @media (min-width: 640px) {
+            #level-visual div { font-size: 5.25rem !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =====================================================================
+         SOFT POUNAMU / AOTEAROA FERN-MIST BOTANICAL BACKGROUND
+         ===================================================================== -->
+    <div class="absolute inset-0 pointer-events-none overflow-hidden pounamu-grid">
+        <div class="aotearoa-sun"></div>
+        <div class="fern-cloud" style="top: 14%; animation-duration: 46s; font-size: 5rem;">🌿</div>
+        <div class="fern-cloud" style="top: 34%; animation-duration: 58s; animation-delay: -22s; font-size: 4.5rem;">⚙️</div>
+        <div class="fern-cloud" style="top: 7%; animation-duration: 38s; animation-delay: -11s; font-size: 5.5rem;">📐</div>
+        <div class="absolute bottom-0 w-full h-1/3 bg-gradient-to-t from-emerald-200/65 via-teal-100/35 to-transparent"></div>
+        <div class="absolute bottom-6 left-4 sm:left-10 text-7xl sm:text-8xl tree-sway opacity-80">🌿</div>
+        <div class="absolute bottom-4 right-6 sm:right-16 text-7xl sm:text-8xl tree-sway opacity-75" style="animation-delay: -2s;">🌲</div>
+    </div>
+
+    <!-- =====================================================================
+         NATIVE AOTEAROA WILDLIFE SVGs (SOLID GEOMETRY · ZERO ID COLLISIONS)
+         ===================================================================== -->
+    <template id="svg-kakapo">
+        <svg viewBox="0 0 120 120" class="w-32 h-32 sm:w-44 sm:h-44 drop-shadow-xl" aria-label="Kākāpō">
+            <path d="M46,96 L43,108 M46,105 L38,108 M46,105 L51,109 M72,96 L75,108 M72,105 L67,109 M72,105 L80,108" stroke="#6b5b45" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+            <path d="M24,84 Q12,96 20,104 Q34,102 42,92 Z" fill="#3f6212"/>
+            <ellipse cx="60" cy="68" rx="34" ry="33" fill="#4d7c0f"/>
+            <ellipse cx="64" cy="73" rx="22" ry="23" fill="#84cc16" opacity="0.55"/>
+            <path d="M40,62 Q45,58 50,62 M54,74 Q59,70 64,74 M46,82 Q51,78 56,82 M68,66 Q73,62 78,66" stroke="#365314" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.65"/>
+            <path d="M30,58 Q22,76 38,88 Q50,80 46,62 Z" fill="#3f6212"/>
+            <path d="M88,58 Q96,74 84,86 Q74,78 76,62 Z" fill="#3f6212" opacity="0.85"/>
+            <circle cx="62" cy="40" r="22" fill="#65a30d"/>
+            <ellipse cx="62" cy="42" rx="17" ry="13" fill="#d9f99d" opacity="0.82"/>
+            <path d="M47,44 L42,46 M48,48 L43,51 M77,44 L82,46 M76,48 L81,51" stroke="#4d7c0f" stroke-width="1.4" stroke-linecap="round"/>
+            <circle cx="53" cy="38" r="4.2" fill="#1c1917"/>
+            <circle cx="71" cy="38" r="4.2" fill="#1c1917"/>
+            <circle cx="54.5" cy="36.5" r="1.5" fill="#ffffff"/>
+            <circle cx="72.5" cy="36.5" r="1.5" fill="#ffffff"/>
+            <path d="M56,43 Q62,40 68,43 Q65,53 62,55 Q59,53 56,43 Z" fill="#d6c5a3" stroke="#8c7a5b" stroke-width="1.5"/>
+            <path d="M54,19 Q60,12 64,18 Q69,13 71,20" stroke="#4d7c0f" stroke-width="3" stroke-linecap="round" fill="none"/>
+        </svg>
+    </template>
+
+    <template id="svg-piwakawaka">
+        <svg viewBox="0 0 100 100" class="w-32 h-32 sm:w-44 sm:h-44 drop-shadow-xl" aria-label="Pīwakawaka">
+            <path d="M40,55 C40,40 50,30 65,30 C75,30 80,40 75,55 C70,70 50,75 40,55 Z" fill="#8B5A2B"/>
+            <path d="M60,35 C70,35 75,45 70,55 Z" fill="#4A3020"/>
+            <ellipse cx="55" cy="50" rx="15" ry="10" fill="#E6DCC8"/>
+            <path d="M75,45 L85,42 L78,50 Z" fill="#333"/>
+            <circle cx="65" cy="40" r="3" fill="#000"/>
+            <circle cx="66" cy="39" r="1" fill="#fff"/>
+            <path d="M45,55 C20,40 10,60 15,80 C30,70 45,75 55,65 Z" fill="#A08060"/>
+            <path d="M15,80 C25,85 45,85 55,75" fill="none" stroke="#fff" stroke-width="2"/>
+            <path d="M50,70 L45,85 M55,70 L55,85" stroke="#333" stroke-width="2"/>
+        </svg>
+    </template>
+
+    <template id="svg-kekeno">
+        <svg viewBox="0 0 100 100" class="w-32 h-32 sm:w-44 sm:h-44 drop-shadow-xl" aria-label="Kekeno">
+            <path d="M10,85 C30,95 70,95 80,70 C90,40 75,20 60,25 C50,28 45,45 35,55 C20,70 10,70 10,85 Z" fill="#4a4441"/>
+            <path d="M40,70 C50,85 70,80 60,65 Z" fill="#302c2a"/>
+            <circle cx="65" cy="35" r="3" fill="#000"/>
+            <circle cx="66" cy="34" r="1" fill="#fff"/>
+            <circle cx="80" cy="32" r="4" fill="#1a1a1a"/>
+            <path d="M82,35 L95,40 M82,38 L93,45" stroke="#000" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+    </template>
+
+    <template id="svg-kiwi">
+        <svg viewBox="0 0 100 100" class="w-32 h-32 sm:w-44 sm:h-44 drop-shadow-xl" aria-label="Kiwi">
+            <path d="M40,75 L40,90 M35,90 L45,90 M60,75 L60,90 M55,90 L65,90" stroke="#d97736" stroke-width="4" stroke-linecap="round"/>
+            <ellipse cx="50" cy="55" rx="35" ry="25" fill="#5c4033"/>
+            <circle cx="25" cy="45" r="15" fill="#5c4033"/>
+            <path d="M12,50 Q5,65 2,80" stroke="#e8c39e" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <circle cx="20" cy="42" r="2.5" fill="#000"/>
+            <circle cx="20.8" cy="41.2" r="0.8" fill="#fff"/>
+        </svg>
+    </template>
+
+    <template id="svg-huntaway">
+        <svg viewBox="0 0 100 100" class="w-32 h-32 sm:w-44 sm:h-44 drop-shadow-xl" aria-label="Huntaway">
+            <path d="M30,90 L30,50 C30,30 50,30 60,35 C75,40 85,50 85,70 L85,90 Z" fill="#1f2937"/>
+            <path d="M60,65 C75,65 85,75 85,90 L60,90 Z" fill="#c47029"/>
+            <circle cx="55" cy="40" r="4" fill="#c47029"/>
+            <path d="M75,55 C85,55 85,65 85,70 C75,70 70,65 75,55 Z" fill="#c47029"/>
+            <path d="M35,35 C25,45 25,60 35,55 Z" fill="#111827"/>
+            <circle cx="85" cy="55" r="3" fill="#000"/>
+            <circle cx="65" cy="45" r="2.5" fill="#fff"/>
+            <circle cx="66" cy="45" r="1.5" fill="#000"/>
+        </svg>
+    </template>
+
+    <template id="svg-kea">
+        <svg viewBox="0 0 100 100" class="w-32 h-32 sm:w-44 sm:h-44 drop-shadow-xl" aria-label="Kea">
+            <path d="M40,80 L40,90 M55,80 L55,90" stroke="#333" stroke-width="4" stroke-linecap="round"/>
+            <path d="M20,60 L5,85 L25,75 Z" fill="#4d5e3c"/>
+            <ellipse cx="45" cy="55" rx="25" ry="30" fill="#5e6b45"/>
+            <path d="M35,45 C50,45 65,70 45,80 Z" fill="#5e6b45"/>
+            <path d="M40,55 C55,55 60,70 45,75 Z" fill="#d95e16"/>
+            <circle cx="60" cy="35" r="18" fill="#5e6b45"/>
+            <path d="M75,30 C90,30 90,50 80,55 C85,45 80,40 75,40 Z" fill="#4a4a4a"/>
+            <circle cx="65" cy="32" r="2.5" fill="#000"/>
+            <circle cx="55" cy="40" r="4" fill="#d95e16" opacity="0.6"/>
+        </svg>
+    </template>
+
+    <template id="svg-whio">
+        <svg viewBox="0 0 100 100" class="w-32 h-32 sm:w-44 sm:h-44 drop-shadow-xl" aria-label="Whio">
+            <ellipse cx="50" cy="60" rx="35" ry="25" fill="#5A6B7C"/>
+            <circle cx="75" cy="40" r="15" fill="#5A6B7C"/>
+            <path d="M70,55 Q80,80 40,85 Z" fill="#8B4513"/>
+            <path d="M85,35 Q98,40 88,45 Z" fill="#E6DCC8"/>
+            <circle cx="78" cy="35" r="2.5" fill="#000"/>
+            <circle cx="78.8" cy="34.2" r="0.8" fill="#fff"/>
+        </svg>
+    </template>
+
+    <template id="svg-tui">
+        <svg viewBox="0 0 100 100" class="w-32 h-32 sm:w-44 sm:h-44 drop-shadow-xl" aria-label="Tūī">
+            <path d="M30,80 Q50,90 65,70 Q75,40 60,30 Q40,30 30,50 Z" fill="#1A3A3A"/>
+            <circle cx="55" cy="60" r="6.5" fill="#FFF"/>
+            <circle cx="65" cy="35" r="2.5" fill="#000"/>
+            <circle cx="65.7" cy="34.3" r="0.8" fill="#fff"/>
+            <path d="M68,32 Q85,35 68,40 Z" fill="#111"/>
+        </svg>
+    </template>
+
+    <template id="svg-ruru">
+        <svg viewBox="0 0 100 100" class="w-32 h-32 sm:w-44 sm:h-44 drop-shadow-xl" aria-label="Ruru">
+            <ellipse cx="50" cy="65" rx="30" ry="25" fill="#5C4033"/>
+            <circle cx="50" cy="35" r="22" fill="#4A3020"/>
+            <circle cx="40" cy="35" r="8" fill="#F4C430"/>
+            <circle cx="60" cy="35" r="8" fill="#F4C430"/>
+            <circle cx="40" cy="35" r="3" fill="#000"/>
+            <circle cx="60" cy="35" r="3" fill="#000"/>
+            <path d="M45,45 L55,45 L50,55 Z" fill="#111"/>
+        </svg>
+    </template>
+
+    <template id="svg-takahe">
+        <svg viewBox="0 0 100 100" class="w-32 h-32 sm:w-44 sm:h-44 drop-shadow-xl" aria-label="Takahē">
+            <ellipse cx="45" cy="60" rx="35" ry="30" fill="#1d4ed8"/>
+            <ellipse cx="70" cy="40" rx="15" ry="18" fill="#1e3a8a"/>
+            <path d="M80,30 Q95,45 80,55 Z" fill="#dc2626"/>
+            <circle cx="75" cy="35" r="2.5" fill="#000"/>
+            <circle cx="75.7" cy="34.3" r="0.8" fill="#fff"/>
+            <path d="M35,80 L35,95 M55,80 L55,95" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+    </template>
+
+    <!-- =====================================================================
+         PHASE 6 320px-SAFE 5-CONTROL TOP-RIGHT UTILITY BAR (172px AT 320px)
+         44px Speed Pill + 4 x 28px Icon Buttons + 4 x 4px Gaps = 172px
+         ===================================================================== -->
+    <div class="absolute top-2 sm:top-4 right-2 sm:right-4 z-[60] flex items-center gap-1 sm:gap-2.5 pointer-events-auto">
+        <button id="btn-speed" type="button" data-silent-click="true" class="game-btn bg-amber-500 hover:bg-amber-400 text-white rounded-full w-[44px] h-7 sm:w-auto sm:h-12 sm:px-3.5 flex items-center justify-center font-extrabold text-[10px] sm:text-sm border-2 sm:border-4 border-white shadow-md whitespace-nowrap" title="Cycle Speech Speed (Normal 0.96x / Steady 0.84x / Brisk 1.08x)">0.96x</button>
+        <button id="btn-sfx" type="button" data-silent-click="true" class="game-btn bg-emerald-500 hover:bg-emerald-400 text-white rounded-full w-7 h-7 sm:w-12 sm:h-12 flex items-center justify-center text-xs sm:text-xl border-2 sm:border-4 border-white shadow-md" title="Toggle Sound Effects (Chimes ON)" aria-label="Toggle Sound Effects">🔔</button>
+        <button id="btn-music" type="button" data-silent-click="true" class="game-btn bg-teal-600 hover:bg-teal-500 text-white rounded-full w-7 h-7 sm:w-12 sm:h-12 flex items-center justify-center text-xs sm:text-xl border-2 sm:border-4 border-white shadow-md" title="Toggle Background Music" aria-label="Toggle Background Music">🎵</button>
+        <button id="btn-speech" type="button" data-silent-click="true" class="game-btn bg-cyan-600 hover:bg-cyan-500 text-white rounded-full w-7 h-7 sm:w-12 sm:h-12 flex items-center justify-center text-xs sm:text-xl border-2 sm:border-4 border-white shadow-md" title="Read Prompt Aloud (Tap Again to Stop)" aria-label="Read Prompt Aloud">🔊</button>
+        <button id="btn-educator" type="button" class="game-btn bg-emerald-700 hover:bg-emerald-600 text-white rounded-full w-7 h-7 sm:w-12 sm:h-12 flex items-center justify-center text-xs sm:text-xl border-2 sm:border-4 border-white shadow-md" title="Educator Notes & Voice Settings" aria-label="Educator Notes">💡</button>
+    </div>
+
+    <!-- =====================================================================
+         MAIN HUB SCREEN
+         ===================================================================== -->
+    <div id="screen-hub" class="screen-container slide-in-right absolute inset-0 flex flex-col items-center pt-14 sm:pt-20 pb-4 z-20 pointer-events-none">
+        <div class="bg-white/95 p-4 sm:p-6 rounded-3xl shadow-xl border-4 border-emerald-200 mb-4 text-center max-w-3xl mx-3 sm:mx-4 z-10 shrink-0 relative overflow-hidden pointer-events-auto w-[calc(100%-1.5rem)]">
+            <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-emerald-500 via-teal-500 to-amber-400"></div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5">
+                <div id="hub-kakapo-badge" class="w-16 h-16 sm:w-20 sm:h-20 shrink-0 animate-float"></div>
+                <div class="text-center sm:text-left">
+                    <h1 class="font-serif-heading text-2xl sm:text-4xl text-transparent bg-clip-text bg-gradient-to-r from-emerald-800 via-teal-700 to-emerald-600 pt-1.5 pb-0.5 mb-1">Kākāpō's Advanced Engineering Journey</h1>
+                    <p class="text-teal-900/85 text-sm sm:text-lg font-semibold leading-snug" id="hub-instruction">Kia ora, Junior Kaitiaki Engineer! Step into Aotearoa's workshops and future factories to solve 50 real-world engineering challenges.</p>
+                </div>
+            </div>
+
+            <!-- Hub Controls: Core 50 Indicator, Concept + Stage Tracker & QA Unlock All -->
+            <div class="mt-4 pt-3 border-t-2 border-emerald-100 flex flex-wrap items-center justify-center sm:justify-between gap-2">
+                <div class="flex items-center gap-2 flex-wrap justify-center">
+                    <span class="bg-emerald-100 text-emerald-900 border-2 border-emerald-300 font-bold text-xs sm:text-sm px-3 py-1 rounded-full">Core 50 · Ages 10–12</span>
+                    <span id="hub-progress-badge" class="bg-amber-50 text-amber-900 border-2 border-amber-200 font-bold text-xs sm:text-sm px-3 py-1 rounded-full">⭐ 0 / 50 Concepts · 0 / 10 Stages</span>
+                </div>
+                <button id="btn-qa-unlock" type="button" class="game-btn bg-teal-50 hover:bg-teal-100 text-teal-900 border-2 border-teal-300 font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-full">🔓 QA Unlock All</button>
+            </div>
+        </div>
+
+        <div id="map-nodes" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-5 relative z-10 w-full max-w-4xl px-3 sm:px-4 overflow-y-auto scroll-area flex-1 min-h-0 pb-36 sm:pb-14 pointer-events-auto"></div>
+    </div>
+
+    <!-- =====================================================================
+         LEVEL PLAY SCREEN
+         ===================================================================== -->
+    <div id="screen-level" class="screen-container slide-out-right absolute inset-0 flex flex-col z-10 pt-20 sm:pt-20 pointer-events-none">
+
+        <!-- QA Phase 6 Top-Left Bar: max-w-[40%] (128px at 320px) ensures >= 36px clearance -->
+        <div class="absolute top-2 sm:top-4 left-2 sm:left-4 z-50 flex flex-col sm:flex-row items-start sm:items-center gap-1 sm:gap-3 pointer-events-auto max-w-[40%] sm:max-w-[48%]">
+            <button id="btn-back" type="button" class="game-btn bg-rose-500 hover:bg-rose-400 text-white rounded-full px-3 py-1 sm:px-5 sm:py-2.5 font-extrabold text-xs sm:text-base border-2 sm:border-4 border-white whitespace-nowrap shadow-md">⬅️ Map</button>
+            <div id="level-progress" class="bg-white/95 rounded-full px-1.5 sm:px-3.5 py-0.5 sm:py-1.5 flex items-center gap-0.5 sm:gap-1 shadow-md border-2 border-emerald-200 min-h-[24px] sm:min-h-[40px]"></div>
+        </div>
+
+        <div class="relative flex-1 min-h-0 flex flex-col items-center justify-start px-3 sm:px-8 pt-4 sm:pt-6 overflow-y-auto scroll-area z-10 w-full pointer-events-auto" id="level-playarea">
+            <div class="flex flex-col items-center justify-center w-full relative shrink-0 max-w-3xl mx-auto">
+
+                <!-- Level Context Tag -->
+                <div id="level-stage-tag" class="mb-2.5 bg-emerald-100/90 text-emerald-900 border-2 border-emerald-300 px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold tracking-wide shadow-sm text-center"></div>
+
+                <!-- Speech Bubble Prompt (Tap to Toggle Narration) -->
+                <div id="instruction-box" role="button" tabindex="0" data-silent-click="true" title="Tap to read scenario aloud (tap again to stop)" class="speech-bubble bg-white p-5 sm:p-7 rounded-3xl shadow-xl border-4 border-teal-200 text-center w-full mb-7 sm:mb-8 transition-all duration-300 z-20 cursor-pointer hover:border-emerald-400">
+                    <p id="level-instruction" class="text-lg sm:text-2xl font-bold text-slate-800 leading-snug"></p>
+                    <p class="text-xs font-semibold text-teal-600 mt-2">🔊 Tap prompt to listen or pause</p>
+                </div>
+
+                <!-- Floating Wildlife Guide + Visual Badge -->
+                <div class="flex items-center justify-center gap-4 sm:gap-8 mb-5 sm:mb-6">
+                    <div id="level-character" class="z-10 transform scale-90 sm:scale-100 origin-bottom filter drop-shadow-lg"></div>
+                    <div id="level-visual" class="bg-white p-5 sm:p-6 rounded-full shadow-lg border-4 border-emerald-200 text-center flex items-center justify-center min-w-[104px] min-h-[104px] sm:min-w-[128px] sm:min-h-[128px] transition-transform duration-200 animate-pulse-glow"></div>
+                </div>
+
+                <!-- Germane Load Feedback Banner (Field Clue / Self-Paced Schema Takeaway) -->
+                <div id="feedback-banner" class="hidden w-full mb-5 p-4 sm:p-5 rounded-2xl border-4 text-left shadow-md transition-all duration-300">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex-1 min-w-0">
+                            <div id="feedback-label" class="font-extrabold text-xs sm:text-sm uppercase tracking-wider mb-1"></div>
+                            <p id="feedback-text" class="text-sm sm:text-lg font-semibold leading-snug"></p>
+                        </div>
+                        <button id="btn-listen-feedback" type="button" data-silent-click="true" class="game-btn bg-teal-600 hover:bg-teal-500 text-white rounded-xl border-2 border-white w-10 h-10 shrink-0 flex items-center justify-center text-base shadow-sm" title="Replay feedback aloud" aria-label="Replay feedback aloud">🔊</button>
+                    </div>
+                    <div id="feedback-action-row" class="hidden mt-4 pt-3 border-t-2 border-emerald-200/80 flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-emerald-800">Take your time reading, then continue (or press Enter):</span>
+                        <button id="btn-next-inquiry" type="button" class="game-btn bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm sm:text-base py-2.5 px-5 rounded-full border-2 border-white shadow-md">Next Inquiry ➜</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shuffled Tactile Pastel Option Cards with Individual Listen Toggle Buttons -->
+            <div id="level-options" class="flex flex-col w-full max-w-2xl gap-3.5 sm:gap-4 shrink-0 px-1"></div>
+
+            <!-- QA Phase 6 Standard: 45svh Scroll Cushion guarantees bottom option center-reachability -->
+            <div class="w-full h-[45svh] shrink-0 pointer-events-none"></div>
+        </div>
+
+        <!-- Transition Overlay -->
+        <div id="loading-overlay" class="absolute inset-0 bg-emerald-950/35 backdrop-blur-sm z-[55] hidden flex-col items-center justify-center transition-opacity duration-300 opacity-0 pointer-events-none">
+            <div class="text-6xl animate-spin mb-4">⚙️</div>
+            <h3 class="font-serif-heading text-2xl sm:text-3xl text-emerald-800 bg-white px-7 py-3 rounded-full shadow-2xl border-4 border-emerald-300">Loading Next Inquiry...</h3>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         LEVEL SUCCESS MODAL
+         ===================================================================== -->
+    <div id="modal-success" class="absolute inset-0 bg-emerald-950/55 flex items-center justify-center z-[70] hidden backdrop-blur-md pointer-events-auto p-4">
+        <div class="bg-white p-7 sm:p-9 rounded-3xl shadow-2xl border-8 border-emerald-400 text-center max-w-md w-full transform transition-transform scale-90" id="success-box">
+            <div class="text-6xl mb-3 animate-bounce">🌟</div>
+            <h2 class="font-serif-heading text-2xl sm:text-3xl text-emerald-800 pt-1.5 pb-0.5 mb-2" id="success-title">Ka pai! Stage Complete!</h2>
+            <p class="text-base sm:text-lg font-semibold text-slate-700 mb-6 leading-snug" id="success-msg">You have mastered these engineering schemas and unlocked the next workshop stage.</p>
+            <button id="btn-next" type="button" class="game-btn bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xl py-3.5 px-7 rounded-full border-4 border-white w-full shadow-lg">Return to Map</button>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         FINALE MODAL (FLAGSHIP KĀKĀPŌ CELEBRATION + FULL QA/PROGRESS RESET)
+         ===================================================================== -->
+    <div id="modal-finale" class="absolute inset-0 bg-emerald-950/75 flex items-center justify-center z-[70] hidden backdrop-blur-md pointer-events-auto p-4">
+        <div class="bg-white p-7 sm:p-9 rounded-3xl shadow-2xl border-8 border-amber-400 text-center max-w-md w-full transform transition-transform scale-90 relative overflow-hidden" id="finale-box">
+            <div class="absolute inset-0 pounamu-grid opacity-45 pointer-events-none"></div>
+            <div id="finale-kakapo" class="flex justify-center mb-2 relative z-10 animate-float"></div>
+            <h2 class="font-serif-heading text-3xl sm:text-4xl text-transparent bg-clip-text bg-gradient-to-r from-emerald-800 via-teal-700 to-amber-600 pt-1.5 pb-0.5 mb-3 relative z-10">Tino pai rawa atu!</h2>
+            <p class="text-base sm:text-lg font-semibold text-slate-700 mb-6 relative z-10 leading-snug">You completed all 50 Core Challenges in Kākāpō's Advanced Engineering Journey! You are ready to engineer a cleaner, smarter future for Aotearoa.</p>
+            <button id="btn-restart" type="button" class="game-btn bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xl py-3.5 px-7 rounded-full border-4 border-white w-full shadow-lg relative z-10">Reset Progress &amp; Play Again</button>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         EDUCATOR NOTES & AUDIO SETTINGS MODAL (SWELLER CLT + VOICE BADGE)
+         ===================================================================== -->
+    <div id="modal-educator" class="absolute inset-0 bg-emerald-950/60 flex items-center justify-center z-[80] hidden backdrop-blur-md pointer-events-auto p-3 sm:p-6">
+        <div class="bg-white p-5 sm:p-7 rounded-3xl shadow-2xl border-8 border-emerald-500 max-w-2xl w-full transform transition-transform scale-90 max-h-[90vh] overflow-y-auto scroll-area" id="educator-box">
+            <h2 class="font-serif-heading text-2xl sm:text-3xl text-emerald-800 pt-1.5 pb-0.5 mb-4 text-center">Educator Notes &amp; Sweller CLT Framework</h2>
+
+            <!-- Single-Voice Audio & Speed Control Panel -->
+            <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 mb-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <h3 class="font-serif-heading text-lg text-emerald-900">🔊 Single-Voice Read-Aloud Settings</h3>
+                    <span id="active-voice-badge" class="bg-white text-emerald-900 border border-emerald-300 text-[11px] font-bold px-2.5 py-1 rounded-full">Detecting voice &amp; Kākāpō tuning...</span>
+                </div>
+                <div class="space-y-3">
+                    <div>
+                        <label for="voice-select" class="block text-xs font-bold uppercase tracking-wider text-teal-800 mb-1">Narrator Voice (NZ → AU → GB → US Female Prioritised)</label>
+                        <select id="voice-select" class="w-full rounded-xl border-2 border-emerald-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:border-emerald-500"></select>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-xs font-bold uppercase tracking-wider text-teal-800 mr-1">Pace:</span>
+                            <button type="button" data-speed="0.84" data-silent-click="true" class="speed-opt-btn game-btn bg-white border-2 border-emerald-300 text-emerald-900 text-xs font-bold px-2.5 py-1.5 rounded-full">Steady 0.84x</button>
+                            <button type="button" data-speed="0.96" data-silent-click="true" class="speed-opt-btn game-btn bg-emerald-600 border-2 border-emerald-700 text-white text-xs font-bold px-2.5 py-1.5 rounded-full">Normal 0.96x</button>
+                            <button type="button" data-speed="1.08" data-silent-click="true" class="speed-opt-btn game-btn bg-white border-2 border-emerald-300 text-emerald-900 text-xs font-bold px-2.5 py-1.5 rounded-full">Brisk 1.08x</button>
+                        </div>
+                        <button type="button" id="btn-test-voice" data-silent-click="true" class="game-btn bg-teal-600 hover:bg-teal-500 text-white text-xs sm:text-sm font-bold px-4 py-1.5 rounded-full border-2 border-white">▶ Test Read-Aloud</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pedagogical Rationale -->
+            <div class="text-slate-700 space-y-3.5 mb-5 text-sm sm:text-base leading-relaxed">
+                <p><strong>Target Cohort:</strong> Ages 10–12 (NZ Curriculum Levels 3–4 / Years 6–8). This Core 50 journey elevates foundational engineering and future-factory concepts into authentic, inquiry-based Aotearoa workshop scenarios.</p>
+                <ul class="list-disc pl-5 space-y-2">
+                    <li><strong>Managing Intrinsic Load (Element Interactivity):</strong> Concepts progress deliberately across four stages—<em>The Seed</em> (single foundational concepts), <em>The Sprout</em> (cause-and-effect mechanics &amp; systems), <em>The Stem</em> (multi-variable advanced manufacturing), and <em>The Bloom</em> (applied Kaitiaki leadership &amp; ethical trade-offs).</li>
+                    <li><strong>Minimising Extraneous Load (Modality Effect):</strong> The high-contrast Pounamu Fern-Mist interface, toggleable per-option listen buttons, decoupled SFX/Music controls, and mobile 45svh scroll ergonomics offload friction so working memory focuses on engineering reasoning.</li>
+                    <li><strong>Optimising Germane Load (Self-Paced Schema Acquisition):</strong> Every challenge pairs two plausible engineering misconceptions with a tailored diagnostic <em>Field Clue</em> on incorrect attempts and a self-paced explanatory <em>Schema Takeaway</em> with a learner-controlled <em>Next Inquiry</em> advance.</li>
+                    <li><strong>Respectful Te Reo Māori Audio:</strong> Authentic Te Reo Māori kupu with Te Aka-verified macrons remain visible on screen for cultural literacy, while the single continuous English narrator translates kupu smoothly in speech—preserving an accent-tuned pronunciation of <em>Kākāpō</em>.</li>
+                </ul>
+
+                <!-- Peer-Reviewed Academic Citations (Mandatory Sweller CLT References) -->
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 text-xs sm:text-sm space-y-2">
+                    <h3 class="font-serif-heading text-base text-slate-900">Academic References (Cognitive Load Theory)</h3>
+                    <p>Sweller, J., van Merriënboer, J. J. G., &amp; Paas, F. (2019). Cognitive Architecture and Instructional Design: 20 Years Later. <em>Educational Psychology Review</em>, 31(2), 261–292. <a href="https://doi.org/10.1007/s10648-019-09465-5" target="_blank" rel="noopener noreferrer" class="text-emerald-700 underline break-all">https://doi.org/10.1007/s10648-019-09465-5</a></p>
+                    <p>Sweller, J., van Merriënboer, J. J. G., &amp; Paas, F. (1998). Cognitive Architecture and Instructional Design. <em>Educational Psychology Review</em>, 10(3), 251–296. <a href="https://doi.org/10.1023/A:1022193728205" target="_blank" rel="noopener noreferrer" class="text-emerald-700 underline break-all">https://doi.org/10.1023/A:1022193728205</a></p>
+                    <p>Sweller, J. (1988). Cognitive Load During Problem Solving: Effects on Learning. <em>Cognitive Science</em>, 12(2), 257–285. <a href="https://doi.org/10.1207/s15516709cog1202_4" target="_blank" rel="noopener noreferrer" class="text-emerald-700 underline break-all">https://doi.org/10.1207/s15516709cog1202_4</a></p>
+                </div>
+            </div>
+
+            <button id="btn-close-educator" type="button" class="game-btn bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-lg py-3 px-6 rounded-full border-4 border-white w-full text-center shadow-lg">Close Educator Notes</button>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+           APPLICATION STATE & CLEAN TIMER HYGIENE (PHASE 7)
+           ===================================================================== */
+        const GameState = {
+            unlockedLevel: 1,
+            qaUnlockedAll: false,
+            completedLevels: new Set(),
+            masteredConcepts: new Set(),
+            currentLevelObj: null,
+            currentScreen: 'hub',
+            currentQuestionIndex: 0,
+            currentQuestionSolved: false,
+            hasAdvancedCurrentQuestion: false,
+            isTransitioning: false,
+            pendingTimers: []
+        };
+
+        function scheduleTimer(callback, delay) {
+            const id = setTimeout(() => {
+                GameState.pendingTimers = GameState.pendingTimers.filter(t => t !== id);
+                callback();
+            }, delay);
+            GameState.pendingTimers.push(id);
+            return id;
+        }
+
+        function clearPendingTimers() {
+            GameState.pendingTimers.forEach(id => clearTimeout(id));
+            GameState.pendingTimers = [];
+            GameState.isTransitioning = false;
+        }
+
+        function hideLoadingOverlayImmediate() {
+            const loader = document.getElementById('loading-overlay');
+            if (!loader) return;
+            loader.classList.add('hidden', 'opacity-0');
+            loader.classList.remove('flex', 'pointer-events-auto');
+        }
+
+        /* =====================================================================
+           DECOUPLED TONE.JS AUDIO ENGINE (SFX + MUSIC INDEPENDENT · TRY/CATCH)
+           ===================================================================== */
+        const SoundManager = {
+            isMusicPlaying: false,
+            isSfxEnabled: true,
+            initialized: false,
+            bgMusic: null,
+            bgParts: [],
+            uiSynth: null,
+            fxSynth: null,
+            errorSynth: null,
+
+            async ensureAudioContext() {
+                try {
+                    if (typeof Tone === 'undefined') return false;
+                    if (Tone.context && Tone.context.state !== 'running') {
+                        await Tone.start();
+                    }
+                    if (!this.initialized) {
+                        this.init();
+                    }
+                    return Tone.context && Tone.context.state === 'running';
+                } catch (err) {
+                    console.warn('Audio initialization deferred by browser policy:', err);
+                    return false;
+                }
+            },
+
+            init() {
+                if (this.initialized) return;
+                try {
+                    this.uiSynth = new Tone.Synth({
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.005, decay: 0.08, sustain: 0, release: 0.08 }
+                    }).toDestination();
+                    this.uiSynth.volume.value = -16;
+
+                    this.fxSynth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.01, decay: 0.28, sustain: 0.18, release: 0.9 }
+                    }).toDestination();
+                    this.fxSynth.volume.value = -11;
+
+                    this.errorSynth = new Tone.MembraneSynth({
+                        pitchDecay: 0.05,
+                        octaves: 2,
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.002, decay: 0.18, sustain: 0, release: 0.18 }
+                    }).toDestination();
+                    this.errorSynth.volume.value = -12;
+
+                    this.bgMusic = new Tone.Synth({
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.06, decay: 0.25, sustain: 0.2, release: 0.6 }
+                    }).toDestination();
+                    this.bgMusic.volume.value = -24;
+
+                    const melodies = [
+                        [
+                            { time: '0:0:0', note: 'C4', dur: '8n' },
+                            { time: '0:0:2', note: 'G4', dur: '8n' },
+                            { time: '0:1:0', note: 'E4', dur: '4n' },
+                            { time: '0:2:0', note: 'A4', dur: '8n' },
+                            { time: '0:2:2', note: 'G4', dur: '8n' },
+                            { time: '0:3:0', note: 'E4', dur: '4n' }
+                        ],
+                        [
+                            { time: '0:0:0', note: 'D4', dur: '8n' },
+                            { time: '0:0:2', note: 'A4', dur: '8n' },
+                            { time: '0:1:0', note: 'F4', dur: '4n' },
+                            { time: '0:2:0', note: 'C5', dur: '8n' },
+                            { time: '0:2:2', note: 'A4', dur: '8n' },
+                            { time: '0:3:0', note: 'F4', dur: '4n' }
+                        ]
+                    ];
+
+                    this.bgParts = melodies.map(mel => {
+                        const part = new Tone.Part((time, value) => {
+                            if (this.bgMusic) {
+                                this.bgMusic.triggerAttackRelease(value.note, value.dur, time);
+                            }
+                        }, mel);
+                        part.loop = true;
+                        part.loopEnd = '1m';
+                        return part;
+                    });
+
+                    Tone.Transport.loop = true;
+                    Tone.Transport.loopEnd = '16m';
+                    this.bgParts[0].start('0m').stop('8m');
+                    this.bgParts[1].start('8m').stop('16m');
+                    Tone.Transport.schedule((time) => Tone.Transport.bpm.setValueAtTime(106, time), '0m');
+                    Tone.Transport.schedule((time) => Tone.Transport.bpm.setValueAtTime(110, time), '8m');
+
+                    this.initialized = true;
+                } catch (err) {
+                    console.warn('Tone.js init skipped:', err);
+                }
+            },
+
+            toggleSfx() {
+                this.isSfxEnabled = !this.isSfxEnabled;
+                const btn = document.getElementById('btn-sfx');
+                if (btn) {
+                    btn.textContent = this.isSfxEnabled ? '🔔' : '🔕';
+                    btn.title = this.isSfxEnabled ? 'Toggle Sound Effects (Chimes ON)' : 'Toggle Sound Effects (Chimes OFF)';
+                    if (this.isSfxEnabled) {
+                        btn.classList.remove('bg-slate-400', 'hover:bg-slate-500');
+                        btn.classList.add('bg-emerald-500', 'hover:bg-emerald-400');
+                        this.playClick();
+                    } else {
+                        btn.classList.remove('bg-emerald-500', 'hover:bg-emerald-400');
+                        btn.classList.add('bg-slate-400', 'hover:bg-slate-500');
+                    }
+                }
+            },
+
+            async playClick() {
+                if (!this.isSfxEnabled) return;
+                try {
+                    const ready = await this.ensureAudioContext();
+                    if (ready && this.uiSynth) {
+                        this.uiSynth.triggerAttackRelease('E5', '32n');
+                    }
+                } catch (err) { /* Safe mobile fallback */ }
+            },
+
+            async playSuccess() {
+                if (!this.isSfxEnabled) return;
+                try {
+                    const ready = await this.ensureAudioContext();
+                    if (ready && this.fxSynth) {
+                        const now = Tone.now();
+                        this.fxSynth.triggerAttackRelease(['C4', 'E4', 'G4'], '8n', now);
+                        this.fxSynth.triggerAttackRelease(['G4', 'C5', 'E5'], '8n', now + 0.14);
+                    }
+                } catch (err) { /* Safe mobile fallback */ }
+            },
+
+            async playError() {
+                if (!this.isSfxEnabled) return;
+                try {
+                    const ready = await this.ensureAudioContext();
+                    if (ready && this.errorSynth) {
+                        this.errorSynth.triggerAttackRelease('C2', '8n');
+                    }
+                } catch (err) { /* Safe mobile fallback */ }
+            },
+
+            async toggleMusic() {
+                try {
+                    const ready = await this.ensureAudioContext();
+                    if (!ready) return;
+                    const btn = document.getElementById('btn-music');
+                    if (this.isMusicPlaying) {
+                        Tone.Transport.pause();
+                        btn.classList.remove('bg-emerald-500');
+                        btn.classList.add('bg-teal-600');
+                        this.isMusicPlaying = false;
+                    } else {
+                        Tone.Transport.start();
+                        btn.classList.remove('bg-teal-600');
+                        btn.classList.add('bg-emerald-500');
+                        this.isMusicPlaying = true;
+                    }
+                } catch (err) {
+                    console.warn('Music toggle error:', err);
+                }
+            }
+        };
+
+        /* =====================================================================
+           SINGLE-VOICE RESPECTFUL TE REO & STEM AUDIO ENGINE (PHASES 2 & 3)
+           ===================================================================== */
+        const SpeechEngine = {
+            selectedVoice: null,
+            availableEnglishVoices: [],
+            activeKey: null,
+            activeTargetEl: null,
+            speedOptions: [
+                { rate: 0.96, label: '0.96x', name: 'Normal' },
+                { rate: 0.84, label: '0.84x', name: 'Steady' },
+                { rate: 1.08, label: '1.08x', name: 'Brisk' }
+            ],
+            currentSpeedIndex: 0,
+
+            /* Longest-key-first contextual Te Reo Māori + Engineering STEM expansions */
+            englishSpokenMap: {
+                'working in mahi tahi': 'working together as a team',
+                'thrives on mahi tahi': 'thrives on collaborative teamwork',
+                'Tino pai rawa atu': 'Outstanding work',
+                'Te Mana o te Wai': 'the Health of the Water principle',
+                'where Kekeno rest': 'where New Zealand fur seals rest',
+                'tōtara timber': 'native totara timber',
+                'local kaitiaki': 'local guardians',
+                'mānuka honey': 'manuka honey',
+                'Kaitiakitanga': 'environmental guardianship',
+                'Manaakitanga': 'warm hospitality and care',
+                'Papatūānuku': 'Earth Mother',
+                'Pīwakawaka': 'Fantail',
+                'Mahi tahi': 'collaborative teamwork',
+                'Te Taiao': 'the natural world',
+                'Aotearoa': 'New Zealand',
+                'Kaitiaki': 'Guardian',
+                'Pounamu': 'greenstone',
+                'Takahē': 'native mountain rail',
+                'Kekeno': 'New Zealand fur seal',
+                'Mānuka': 'manuka',
+                'Tōtara': 'native totara',
+                'Kōwhai': 'native golden kowhai',
+                'Whānau': 'local families',
+                'Ngahere': 'native forest',
+                'Ka pai': 'Well done',
+                'Kia ora': 'Hello',
+                'Kāinga': 'home',
+                'Marae': 'community meeting house',
+                'Taiao': 'natural environment',
+                'Whio': 'blue duck',
+                'Ruru': 'morepork owl',
+                'Tūī': 'native tui bird',
+                'Waka': 'canoe',
+                'Kupu': 'words',
+                'Awa': 'river',
+                'Māori': 'Maori',
+                'Biomimicry': 'Bio-mimic-ree',
+                'Graphene': 'Gra-feen',
+                'Nitinol': 'Night-in-all',
+                'Cobots': 'Co-bots',
+                'Cobot': 'Co-bot',
+                '24/7': 'twenty-four seven',
+                'e-waste': 'electronic waste',
+                'CO2': 'carbon dioxide',
+                'CAD': 'C A D',
+                'CNC': 'C N C',
+                'IoT': 'I O T',
+                'PPE': 'P P E',
+                'PET': 'P E T',
+                'AI': 'A I',
+                '3D': '3 D',
+                'NZ': 'New Zealand'
+            },
+
+            isNonRhoticVoice(voice) {
+                if (!voice || !voice.lang) return true;
+                const lang = voice.lang.toLowerCase();
+                return lang.startsWith('en-nz') || lang.startsWith('en-au') || lang.startsWith('en-gb') || lang.startsWith('en-za');
+            },
+
+            scoreVoice(voice) {
+                const lang = (voice.lang || '').toLowerCase();
+                const name = (voice.name || '').toLowerCase();
+                let score = 0;
+
+                if (lang.startsWith('en-nz')) score += 400;
+                else if (lang.startsWith('en-au')) score += 300;
+                else if (lang.startsWith('en-gb')) score += 200;
+                else if (lang.startsWith('en-us')) score += 100;
+                else if (lang.startsWith('en')) score += 50;
+
+                const femaleHints = ['molly', 'aria', 'natasha', 'sonia', 'libby', 'karen', 'catherine', 'hazel', 'samantha', 'victoria', 'serena', 'martha', 'tessa', 'fiona', 'google uk english female', 'female', 'natural'];
+                const maleHints = ['mitchell', 'david', 'mark', 'george', 'daniel', 'william', 'james', 'guy', 'ryan', 'liam', 'male', 'arthur', 'oliver', 'aaron'];
+
+                if (femaleHints.some(h => name.includes(h))) score += 80;
+                if (maleHints.some(h => name.includes(h))) score -= 90;
+                if (name.includes('neural') || name.includes('online') || name.includes('natural')) score += 25;
+
+                return score;
+            },
+
+            loadVoices() {
+                if (!('speechSynthesis' in window)) return;
+                try {
+                    const rawVoices = window.speechSynthesis.getVoices() || [];
+                    const englishVoices = rawVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+
+                    englishVoices.sort((a, b) => this.scoreVoice(b) - this.scoreVoice(a));
+                    this.availableEnglishVoices = englishVoices;
+
+                    if (!this.selectedVoice || !englishVoices.some(v => v.voiceURI === this.selectedVoice.voiceURI)) {
+                        this.selectedVoice = englishVoices[0] || null;
+                    }
+                    this.populateVoiceDropdown();
+                    this.updateActiveVoiceBadge();
+                } catch (err) {
+                    console.warn('Voice loading skipped:', err);
+                }
+            },
+
+            populateVoiceDropdown() {
+                const select = document.getElementById('voice-select');
+                if (!select) return;
+                select.innerHTML = '';
+
+                if (this.availableEnglishVoices.length === 0) {
+                    const opt = document.createElement('option');
+                    opt.textContent = 'Default System English Voice';
+                    opt.value = '';
+                    select.appendChild(opt);
+                    return;
+                }
+
+                this.availableEnglishVoices.forEach((voice, index) => {
+                    const opt = document.createElement('option');
+                    opt.value = voice.voiceURI;
+                    opt.textContent = `${voice.name} (${voice.lang})`;
+                    if (this.selectedVoice && voice.voiceURI === this.selectedVoice.voiceURI) {
+                        opt.selected = true;
+                    } else if (!this.selectedVoice && index === 0) {
+                        opt.selected = true;
+                    }
+                    select.appendChild(opt);
+                });
+            },
+
+            updateActiveVoiceBadge() {
+                const badge = document.getElementById('active-voice-badge');
+                if (!badge) return;
+                const nonRhotic = this.isNonRhoticVoice(this.selectedVoice);
+                const tuning = nonRhotic ? 'Kaarkaarpaw (NZ/AU/GB)' : 'Kaahkaahpoh (US)';
+                const langLabel = this.selectedVoice ? this.selectedVoice.lang : 'Default EN';
+                badge.textContent = `${langLabel} · Kākāpō → ${tuning}`;
+            },
+
+            sanitizeForSpeech(text) {
+                let safe = String(text || '');
+
+                // Strip decorative emojis so TTS reads smoothly
+                safe = safe.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '');
+
+                // Temperature & clean punctuation expansion
+                safe = safe.replace(/(\d+)\s*°C/g, '$1 degrees Celsius');
+                safe = safe.replace(/Final_v2/g, 'Final version 2');
+                safe = safe.replace(/Final_v3/g, 'Final version 3');
+
+                // Flagship Exception: Accent-tuned pronunciation of Kākāpō
+                const kakapoSpoken = this.isNonRhoticVoice(this.selectedVoice) ? 'Kaarkaarpaw' : 'Kaahkaahpoh';
+                safe = safe.replace(/Kākāpō/gi, kakapoSpoken);
+
+                // Translate Te Reo Māori kupu & STEM acronyms longest-key-first
+                const sortedKeys = Object.keys(this.englishSpokenMap).sort((a, b) => b.length - a.length);
+                for (const key of sortedKeys) {
+                    const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                    const regex = new RegExp(`(?<![A-Za-z0-9ĀĒĪŌŪāēīōū])${escaped}(?![A-Za-z0-9ĀĒĪŌŪāēīōū])`, 'gi');
+                    safe = safe.replace(regex, this.englishSpokenMap[key]);
+                }
+
+                // Post-substitution grammar & article cleanup (preserving sentence-initial capitalisation & guarding u-consonant sounds)
+                safe = safe
+                    .replace(/\b(the)\s+\1\b/gi, '$1')
+                    .replace(/\b(a)\s+(?!(?:uni|use|usu|one|eu)[a-z]*)([aeiou])/gi, (match, art, vowel) => {
+                        const fixed = art[0] === 'A' ? 'An' : 'an';
+                        return `${fixed} ${vowel}`;
+                    })
+                    .replace(/\b(an)\s+([bcdfghjklmnpqrstvwxyz])/gi, (match, art, cons) => {
+                        const fixed = art[0] === 'A' ? 'A' : 'a';
+                        return `${fixed} ${cons}`;
+                    })
+                    .replace(/\s{2,}/g, ' ')
+                    .trim();
+
+                return safe;
+            },
+
+            clearHighlight() {
+                if (this.activeTargetEl) {
+                    this.activeTargetEl.classList.remove('tts-active');
+                    this.activeTargetEl = null;
+                }
+                this.activeKey = null;
+            },
+
+            stop() {
+                try {
+                    if ('speechSynthesis' in window) {
+                        window.speechSynthesis.cancel();
+                    }
+                } catch (err) { /* Safe fallback */ }
+                this.clearHighlight();
+            },
+
+            toggleSpeak(text, targetElement = null, sourceKey = null) {
+                if (!('speechSynthesis' in window)) return;
+                try {
+                    const isSameActive = Boolean(
+                        sourceKey &&
+                        this.activeKey === sourceKey &&
+                        window.speechSynthesis.speaking
+                    );
+
+                    if (isSameActive) {
+                        this.stop();
+                        return;
+                    }
+
+                    this.speak(text, targetElement, sourceKey);
+                } catch (err) {
+                    console.warn('Toggle speech error:', err);
+                }
+            },
+
+            speak(text, targetElement = null, sourceKey = null) {
+                if (!('speechSynthesis' in window)) return;
+                try {
+                    this.stop();
+                    const cleaned = this.sanitizeForSpeech(text);
+                    if (!cleaned) return;
+
+                    const utterance = new SpeechSynthesisUtterance(cleaned);
+                    if (this.selectedVoice) utterance.voice = this.selectedVoice;
+                    utterance.rate = this.speedOptions[this.currentSpeedIndex].rate;
+                    utterance.pitch = 1.02;
+
+                    this.activeKey = sourceKey;
+                    this.activeTargetEl = targetElement;
+
+                    utterance.onstart = () => {
+                        if (this.activeTargetEl && this.activeKey === sourceKey) {
+                            this.activeTargetEl.classList.add('tts-active');
+                        }
+                    };
+                    utterance.onend = () => {
+                        if (this.activeKey === sourceKey) {
+                            this.clearHighlight();
+                        }
+                    };
+                    utterance.onerror = () => {
+                        if (this.activeKey === sourceKey) {
+                            this.clearHighlight();
+                        }
+                    };
+
+                    window.speechSynthesis.speak(utterance);
+                } catch (err) {
+                    console.warn('Speech synthesis error:', err);
+                    this.clearHighlight();
+                }
+            },
+
+            setSpeedByRate(rate) {
+                const idx = this.speedOptions.findIndex(o => o.rate === rate);
+                if (idx !== -1) {
+                    this.currentSpeedIndex = idx;
+                    this.updateSpeedUI();
+                }
+            },
+
+            cycleSpeed() {
+                this.currentSpeedIndex = (this.currentSpeedIndex + 1) % this.speedOptions.length;
+                this.updateSpeedUI();
+            },
+
+            updateSpeedUI() {
+                const current = this.speedOptions[this.currentSpeedIndex];
+                const topBtn = document.getElementById('btn-speed');
+                if (topBtn) topBtn.textContent = current.label;
+
+                document.querySelectorAll('.speed-opt-btn').forEach(btn => {
+                    const isMatch = parseFloat(btn.dataset.speed) === current.rate;
+                    if (isMatch) {
+                        btn.classList.remove('bg-white', 'text-emerald-900', 'border-emerald-300');
+                        btn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-700');
+                    } else {
+                        btn.classList.remove('bg-emerald-600', 'text-white', 'border-emerald-700');
+                        btn.classList.add('bg-white', 'text-emerald-900', 'border-emerald-300');
+                    }
+                });
+            }
+        };
+
+        /* =====================================================================
+           CORE 50 ENGINEERING CURRICULUM (AGES 10-12 · NZC L3-4 · SWELLER CLT)
+           Sequential conceptId: 1..50 · Prompts strictly 18-32 words · Options ±15%
+           ===================================================================== */
+        const levelsData = [
+            {
+                id: 1,
+                title: '1. The Seed: Engineering Foundations',
+                icon: '📐',
+                subject: 'Seed · Problem Solving & Factories',
+                characterId: 'svg-kakapo',
+                questions: [
+                    {
+                        conceptId: 1,
+                        instruction: 'A coastal footpath in Aotearoa keeps flooding after heavy rain. As a Junior Kaitiaki engineer, what is your primary job before buying any timber?',
+                        visualHTML: '<div>👷‍♀️</div>',
+                        options: [
+                            'Analyse the drainage problem, define safety constraints, and design a reliable solution',
+                            'Order the most expensive timber supplies immediately so walkway construction ends sooner',
+                            'Copy a flat city pavement blueprint without checking how storm rainwater actually drains'
+                        ],
+                        correctAnswer: 'Analyse the drainage problem, define safety constraints, and design a reliable solution',
+                        hint: 'Field Clue: Think about how engineers prevent wasted effort before building—what must you understand about the site first?',
+                        successMsg: 'Schema Takeaway: Engineering starts by investigating the problem and its real-world constraints before choosing a build method.'
+                    },
+                    {
+                        conceptId: 2,
+                        instruction: 'Your school robotics team wants to invent a solar sensor for a community garden. How does engineering invention differ from simply copying an existing product?',
+                        visualHTML: '<div>💡</div>',
+                        options: [
+                            'It combines scientific principles and creative iteration to solve an unmet need',
+                            'It completely avoids using any proven components or accurate scientific measurements',
+                            'It succeeds perfectly on the very first sketch with zero follow-up revisions needed'
+                        ],
+                        correctAnswer: 'It combines scientific principles and creative iteration to solve an unmet need',
+                        hint: 'Field Clue: Does inventing mean ignoring science, or applying known principles in a new way to solve a specific problem?',
+                        successMsg: 'Schema Takeaway: Engineering invention builds on scientific knowledge and iterative design to solve challenges that existing tools cannot.'
+                    },
+                    {
+                        conceptId: 3,
+                        instruction: 'At a local timber mill, workers use a hydraulic log splitter instead of hand axes. Why do engineers classify a hydraulic splitter as a machine?',
+                        visualHTML: '<div>⚙️</div>',
+                        options: [
+                            'It transfers energy through moving parts to multiply force and reduce human effort',
+                            'It is constructed entirely from heavy steel rather than natural materials like timber',
+                            'It creates brand-new energy out of nothing whenever an operator presses a switch'
+                        ],
+                        correctAnswer: 'It transfers energy through moving parts to multiply force and reduce human effort',
+                        hint: 'Field Clue: Remember physics—machines cannot create energy from nothing, so how do they make heavy work easier?',
+                        successMsg: 'Schema Takeaway: Machines redirect or multiply applied force through coordinated parts, making difficult physical work safer and more efficient.'
+                    },
+                    {
+                        conceptId: 4,
+                        instruction: 'A Nelson workshop designs a reusable stainless-steel lunchbox and now needs to produce 5,000 identical units for schools. What is this large-scale process called?',
+                        visualHTML: '<div>🔨</div>',
+                        options: [
+                            'Manufacturing, which turns raw materials into consistent products at scale',
+                            'Brainstorming, which only sketches early rough ideas across a team whiteboard',
+                            'Quarrying, which only extracts raw stone and minerals out of the ground'
+                        ],
+                        correctAnswer: 'Manufacturing, which turns raw materials into consistent products at scale',
+                        hint: 'Field Clue: One-off crafting makes a single item; what industrial term describes transforming raw stock into thousands of uniform items?',
+                        successMsg: 'Schema Takeaway: Manufacturing uses repeatable tools and workflows to transform raw materials into reliable, identical goods at scale.'
+                    },
+                    {
+                        conceptId: 5,
+                        instruction: 'When planning a new factory floor to assemble electric bikes, why do industrial engineers arrange stations in a clear sequence from raw frames to final testing?',
+                        visualHTML: '<div>🏭</div>',
+                        options: [
+                            'A logical factory layout reduces wasted movement, delays, and safety hazards',
+                            'Factories must hide unfinished frames so workers cannot observe nearby stages',
+                            'Placing every tool in one corner makes heavy bike frames easier to drag across'
+                        ],
+                        correctAnswer: 'A logical factory layout reduces wasted movement, delays, and safety hazards',
+                        hint: 'Field Clue: Imagine carrying heavy bike frames back and forth all day—how does station order affect speed and worker safety?',
+                        successMsg: 'Schema Takeaway: Smart factory layouts streamline material flow, preventing bottlenecks and keeping workspace pathways clear and safe.'
+                    }
+                ]
+            },
+            {
+                id: 2,
+                title: '2. The Seed: Materials & Prototyping',
+                icon: '🧱',
+                subject: 'Seed · Blueprints, Prototypes & Safety',
+                characterId: 'svg-kekeno',
+                questions: [
+                    {
+                        conceptId: 6,
+                        instruction: 'You are building a shelter sign near a salty West Coast beach where Kekeno rest. Which factor matters most when selecting your building material?',
+                        visualHTML: '<div>🪵</div>',
+                        options: [
+                            'Matching material properties like corrosion resistance and strength to the coastal climate',
+                            'Picking the heaviest metal available even if salty ocean spray rapidly rusts it through',
+                            'Choosing the brightest paint finish before checking whether the base timber rots quickly'
+                        ],
+                        correctAnswer: 'Matching material properties like corrosion resistance and strength to the coastal climate',
+                        hint: 'Field Clue: Salt air rapidly damages untreated iron—what must a material handle to survive near the ocean?',
+                        successMsg: 'Schema Takeaway: Engineers select materials by matching properties like strength, weight, and corrosion resistance to real operating conditions.'
+                    },
+                    {
+                        conceptId: 7,
+                        instruction: 'Before cutting expensive tōtara timber or aluminium sheets for a pedestrian bridge model, why does your team produce a scaled technical blueprint first?',
+                        visualHTML: '<div>🗺️</div>',
+                        options: [
+                            'To share exact dimensions, angles, and joinery so every builder follows one plan',
+                            'Because school workshops forbid using rulers once a technical drawing is printed',
+                            'To guarantee the finished timber bridge weighs less than the printed paper sheet'
+                        ],
+                        correctAnswer: 'To share exact dimensions, angles, and joinery so every builder follows one plan',
+                        hint: 'Field Clue: If four teammates cut parts separately, what shared document ensures all the joints actually fit together?',
+                        successMsg: 'Schema Takeaway: Technical blueprints act as a precise shared language, preventing costly cutting mistakes across a whole engineering team.'
+                    },
+                    {
+                        conceptId: 8,
+                        instruction: 'Your group builds a quick cardboard-and-dowel prototype of a bird-feeder latch before machining it in metal. What is the main purpose of this prototype?',
+                        visualHTML: '<div>🧸</div>',
+                        options: [
+                            'To test how the latch moves and uncover design flaws cheaply before cutting metal',
+                            'To sell the fragile cardboard test model directly to outdoor conservation sanctuaries',
+                            'To skip measuring joint dimensions altogether during the final metal fabrication'
+                        ],
+                        correctAnswer: 'To test how the latch moves and uncover design flaws cheaply before cutting metal',
+                        hint: 'Field Clue: Fixing a mistake in cardboard takes five minutes; fixing it in cut steel costs time and material. Why build a prototype first?',
+                        successMsg: 'Schema Takeaway: Prototypes let engineers physically test ideas, verify geometry, and refine designs before committing expensive resources.'
+                    },
+                    {
+                        conceptId: 9,
+                        instruction: 'During load testing, your prototype footbridge snaps cleanly at a corner joint under half the target weight. How should an engineer respond to this failure?',
+                        visualHTML: '<div>🔍</div>',
+                        options: [
+                            'Examine the fracture point as evidence and reinforce that weak joint in the next version',
+                            'Hide the snapped test pieces and record that the bridge passed structural inspection safely',
+                            'Abandon the entire bridge project because one broken prototype proves the span is impossible'
+                        ],
+                        correctAnswer: 'Examine the fracture point as evidence and reinforce that weak joint in the next version',
+                        hint: 'Field Clue: A controlled test failure shows you the exact spot where stress concentrated—is that bad luck or useful evidence?',
+                        successMsg: 'Schema Takeaway: In iterative engineering, controlled prototype failure reveals stress points so the final design is far stronger and safer.'
+                    },
+                    {
+                        conceptId: 10,
+                        instruction: 'Before switching on a workshop bandsaw or metal grinder, why are safety glasses, hearing protection, and tied-back hair mandatory PPE rules?',
+                        visualHTML: '<div>🦺</div>',
+                        options: [
+                            'Spinning tools create flying chips, loud noise, and snagging hazards causing instant injury',
+                            'Workshop PPE rules apply only to visitors who have never operated stationary power tools',
+                            'Wearing protective eyewear automatically slows the steel saw blade when fingers get close'
+                        ],
+                        correctAnswer: 'Spinning tools create flying chips, loud noise, and snagging hazards causing instant injury',
+                        hint: 'Field Clue: Think about the physical hazards produced by spinning blades—tiny flying chips, loud sound waves, and catching loose items.',
+                        successMsg: 'Schema Takeaway: Personal Protective Equipment (PPE) creates an essential barrier against workshop hazards that react faster than human reflexes.'
+                    }
+                ]
+            },
+            {
+                id: 3,
+                title: '3. The Sprout: Classical Mechanics',
+                icon: '⚙️',
+                subject: 'Sprout · Forces, Motion & Structures',
+                characterId: 'svg-kiwi',
+                questions: [
+                    {
+                        conceptId: 11,
+                        instruction: 'A Christchurch workshop must assemble 400 tracking traps for kiwi sanctuaries before winter. Why is an assembly line faster than having each worker build a whole trap alone?',
+                        visualHTML: '<div>🤝</div>',
+                        options: [
+                            'Workers specialise in one repeatable step with dedicated tools right at their station',
+                            'An assembly line removes the need to inspect whether trap screws are tightened firmly',
+                            'Passing trap parts along a moving belt automatically cuts the timber panels to length'
+                        ],
+                        correctAnswer: 'Workers specialise in one repeatable step with dedicated tools right at their station',
+                        hint: 'Field Clue: Compare switching between six different tools for one item versus mastering one station with the exact tool in hand.',
+                        successMsg: 'Schema Takeaway: Assembly lines divide complex builds into specialised, repeatable stages, dramatically boosting output and consistency.'
+                    },
+                    {
+                        conceptId: 12,
+                        instruction: 'On a wind-up winch, a small 10-tooth driver gear turns a large 40-tooth driven gear. What mechanical trade-off does this gear ratio create?',
+                        visualHTML: '<div>⚙️</div>',
+                        options: [
+                            'The large gear turns more slowly, but delivers four times the twisting force (torque)',
+                            'The large gear spins four times faster while lifting four times the original load weight',
+                            'Both interlocking gears rotate in the exact same clockwise direction at identical speeds'
+                        ],
+                        correctAnswer: 'The large gear turns more slowly, but delivers four times the twisting force (torque)',
+                        hint: 'Field Clue: Notice the driver gear must spin four full turns just to rotate the 40-tooth gear once—what do you gain in exchange for slower speed?',
+                        successMsg: 'Schema Takeaway: Gear ratios trade speed for torque—a small gear driving a larger gear multiplies turning force to move heavy loads.'
+                    },
+                    {
+                        conceptId: 13,
+                        instruction: 'You need to pry up a heavy concrete paver blocking a storm drain using a steel crowbar and a timber block as a fulcrum. Where should you place the fulcrum?',
+                        visualHTML: '<div>🕹️</div>',
+                        options: [
+                            'Close to the heavy paver so your hands push down on a long effort arm',
+                            'Right beneath your hands so the heavy paver sits at the far opposite tip',
+                            'Directly under the middle so both lever arms stay equal with zero force gain'
+                        ],
+                        correctAnswer: 'Close to the heavy paver so your hands push down on a long effort arm',
+                        hint: 'Field Clue: Think of a seesaw—a longer lever arm on your side lets a smaller push lift a heavier load over a shorter distance.',
+                        successMsg: 'Schema Takeaway: Placing the fulcrum close to the load lengthens the effort arm, multiplying your downward force to lift heavy objects.'
+                    },
+                    {
+                        conceptId: 14,
+                        instruction: 'Why does pushing a 50-kilogram crate of conservation supplies on a wheeled trolley take far less force than dragging the same crate across gravel?',
+                        visualHTML: '<div>🛞</div>',
+                        options: [
+                            'Wheels swap high sliding friction on gravel for much lower rolling friction at the axle',
+                            'Wheels physically reduce the crate mass so Earth’s gravity pulls on it far less strongly',
+                            'Wheels generate forward electrical thrust whenever rubber tyres roll over rough gravel'
+                        ],
+                        correctAnswer: 'Wheels swap high sliding friction on gravel for much lower rolling friction at the axle',
+                        hint: 'Field Clue: The crate still has the same mass—what changes between the crate bottom scraping gravel versus rolling on an axle?',
+                        successMsg: 'Schema Takeaway: Wheel-and-axle assemblies convert high-resistance sliding friction into smooth rolling motion, saving energy during transport.'
+                    },
+                    {
+                        conceptId: 15,
+                        instruction: 'When inspecting a steel truss bridge spanning a braided South Island awa, you notice every rectangular bay is braced diagonally into triangles. Why are triangles chosen?',
+                        visualHTML: '<div>🔺</div>',
+                        options: [
+                            'A triangle holds its shape unless a side breaks, distributing heavy bridge loads evenly',
+                            'Triangles require far fewer steel bolts because their corner joints never need tightening',
+                            'Open rectangles resist wind better, but diagonal beams simply look sleeker from the river'
+                        ],
+                        correctAnswer: 'A triangle holds its shape unless a side breaks, distributing heavy bridge loads evenly',
+                        hint: 'Field Clue: Push sideways on a pinned square and it collapses into a diamond—now try pushing on a pinned triangle. What happens?',
+                        successMsg: 'Schema Takeaway: Triangles are geometrically rigid; bracing frames into triangular trusses prevents racking and channels heavy loads safely to supports.'
+                    }
+                ]
+            },
+            {
+                id: 4,
+                title: '4. The Sprout: Precision & Additive Tech',
+                icon: '📏',
+                subject: 'Sprout · Measurement, 3D Printing & Friction',
+                characterId: 'svg-huntaway',
+                questions: [
+                    {
+                        conceptId: 16,
+                        instruction: 'Two separate workshops machine the shaft and bearing for a farm water pump. Why must both teams measure accurately within strict millimetres of tolerance?',
+                        visualHTML: '<div>📏</div>',
+                        options: [
+                            'So separate parts fit smoothly without jamming tight or rattling loose during operation',
+                            'Because steel rulers lose calibration whenever two workshops operate in different towns',
+                            'To guarantee the completed water pump weighs an exact round number of whole kilograms'
+                        ],
+                        correctAnswer: 'So separate parts fit smoothly without jamming tight or rattling loose during operation',
+                        hint: 'Field Clue: Imagine a bolt that is half a millimetre wider than its nut—what happens when separate teams ignore exact tolerances?',
+                        successMsg: 'Schema Takeaway: Precision measurement and tight tolerances guarantee that parts manufactured separately assemble accurately and run smoothly.'
+                    },
+                    {
+                        conceptId: 17,
+                        instruction: 'To replace a broken plastic gear clip on a weather station, your school uses a 3D printer instead of carving a solid block. Why is 3D printing called additive manufacturing?',
+                        visualHTML: '<div>🖨️</div>',
+                        options: [
+                            'It deposits plastic only where the digital model needs it, minimising offcut scrap waste',
+                            'It drills extra steel fasteners into every solid block after carving away the outer shell',
+                            'It prints flat ink blueprints onto paper sheets that technicians fold into gears by hand'
+                        ],
+                        correctAnswer: 'It deposits plastic only where the digital model needs it, minimising offcut scrap waste',
+                        hint: 'Field Clue: Compare carving away chips from a solid block (subtractive) with depositing filament only where the part exists.',
+                        successMsg: 'Schema Takeaway: Additive manufacturing builds objects by placing material only where needed, unlocking complex shapes with far less scrap.'
+                    },
+                    {
+                        conceptId: 18,
+                        instruction: 'Before printing a 3D CAD model, slicing software divides it into hundreds of thin horizontal slices. Why must the printer build layer by layer from the bottom up?',
+                        visualHTML: '<div>🥞</div>',
+                        options: [
+                            'Each cooled lower layer physically supports the warm plastic deposited directly above it',
+                            'Top-down printing runs faster, yet printers start at the build plate solely for neatness',
+                            'Polymer filament cannot soften or bond unless it stays in flat single-layer sheets forever'
+                        ],
+                        correctAnswer: 'Each cooled lower layer physically supports the warm plastic deposited directly above it',
+                        hint: 'Field Clue: What would happen if a nozzle extruded hot plastic into mid-air with nothing underneath it?',
+                        successMsg: 'Schema Takeaway: Layer-by-layer deposition relies on gravity and solid lower layers—which is also why steep overhangs need temporary support structures.'
+                    },
+                    {
+                        conceptId: 19,
+                        instruction: 'Your class designs three eco-friendly packaging shells to protect a glass water sensor from a 1.5-metre drop. How do you run a fair controlled engineering test?',
+                        visualHTML: '<div>🏀</div>',
+                        options: [
+                            'Drop all three shells from the exact same height onto the same surface and record damage',
+                            'Drop your favourite shell gently onto soft carpet while dropping the others onto concrete',
+                            'Estimate which shell feels thickest by hand so none of the cardboard prototypes get dented'
+                        ],
+                        correctAnswer: 'Drop all three shells from the exact same height onto the same surface and record damage',
+                        hint: 'Field Clue: To know whether the design—not luck—made the difference, what must stay identical across every drop trial?',
+                        successMsg: 'Schema Takeaway: Controlled testing keeps external variables constant so engineers get trustworthy evidence about which design truly performs best.'
+                    },
+                    {
+                        conceptId: 20,
+                        instruction: 'Mountain bike brakes rely on high friction to stop safely on wet trails, yet wheel bearings are engineered for minimal friction. What does friction actually do to moving energy?',
+                        visualHTML: '<div>🔥</div>',
+                        options: [
+                            'It resists motion between touching surfaces and converts kinetic energy directly into heat',
+                            'It pulls metal brake pads inward using hidden magnetic fields built inside rubber tyres',
+                            'It accelerates moving parts whenever two rough surfaces rub together at high trail speeds'
+                        ],
+                        correctAnswer: 'It resists motion between touching surfaces and converts kinetic energy directly into heat',
+                        hint: 'Field Clue: Rub your palms briskly together right now—what sensation do you feel as movement slows down?',
+                        successMsg: 'Schema Takeaway: Friction opposes surface movement and turns motion energy into heat—engineers maximise it for grip and braking, and minimise it for smooth spinning.'
+                    }
+                ]
+            },
+            {
+                id: 5,
+                title: '5. The Sprout: Sensors & Digital Systems',
+                icon: '🤖',
+                subject: 'Sprout · Lubrication, Quality & Automation',
+                characterId: 'svg-kea',
+                questions: [
+                    {
+                        conceptId: 21,
+                        instruction: 'Inside an industrial gearbox, steel teeth mesh thousands of times per minute. Why do engineers pump lubricating oil across those spinning gears?',
+                        visualHTML: '<div>🛢️</div>',
+                        options: [
+                            'A thin oil film separates metal surfaces, reducing friction, heat buildup, and wear',
+                            'Thick oil bonds the steel gear teeth permanently together so they never slip apart',
+                            'Oil softens hardened steel teeth so they flex easily whenever heavy loads hit suddenly'
+                        ],
+                        correctAnswer: 'A thin oil film separates metal surfaces, reducing friction, heat buildup, and wear',
+                        hint: 'Field Clue: Without a slippery barrier between rubbing steel teeth, what happens to temperature and metal surfaces over time?',
+                        successMsg: 'Schema Takeaway: Lubrication separates moving parts with a microscopic film, preventing overheating and extending machine lifespan.'
+                    },
+                    {
+                        conceptId: 22,
+                        instruction: 'A food-grade factory sealing mānuka honey jars checks random samples for airtight lids and accurate weights every hour. Why is Quality Assurance essential before shipping?',
+                        visualHTML: '<div>✅</div>',
+                        options: [
+                            'It catches defects early so unsafe jars never reach customers or spoil whole batches',
+                            'It intentionally slows bottling belts so packing staff have fewer cartons to stack daily',
+                            'It eliminates the need to sanitise or calibrate filling nozzles between production runs'
+                        ],
+                        correctAnswer: 'It catches defects early so unsafe jars never reach customers or spoil whole batches',
+                        hint: 'Field Clue: If a lid sealer slips out of alignment at 9 a.m., what happens if nobody inspects jars until 5 p.m.?',
+                        successMsg: 'Schema Takeaway: Continuous Quality Assurance detects drift early, protecting customer safety, brand trust, and raw materials.'
+                    },
+                    {
+                        conceptId: 23,
+                        instruction: 'Before building a new hydroelectric turbine blade, engineers create a Digital Twin—a live 3D virtual model fed with real river flow data. What major advantage does a Digital Twin provide?',
+                        visualHTML: '<div>💻</div>',
+                        options: [
+                            'Engineers simulate extreme stresses and tune performance safely before cutting real metal',
+                            'A Digital Twin physically generates grid electricity inside software without a real river',
+                            'It automatically converts rough whiteboard doodles into finished steel blades overnight'
+                        ],
+                        correctAnswer: 'Engineers simulate extreme stresses and tune performance safely before cutting real metal',
+                        hint: 'Field Clue: Think about testing what happens during a once-in-a-century flood—is it safer to simulate that virtually or break a million-dollar turbine?',
+                        successMsg: 'Schema Takeaway: Digital Twins mirror real physical assets in software, letting engineers forecast wear and test upgrades with zero physical risk.'
+                    },
+                    {
+                        conceptId: 24,
+                        instruction: 'On a modern recycling sorting belt, how does an automated diverter arm know the exact split-second to push a clear plastic bottle into the PET bin?',
+                        visualHTML: '<div>👁️</div>',
+                        options: [
+                            'Optical sensors detect the bottle’s position and plastic type, signalling the controller',
+                            'The conveyor frame weighs the entire factory floor to guess which bottle passed underneath',
+                            'Steel gears naturally distinguish clear plastics from glass without electronic components'
+                        ],
+                        correctAnswer: 'Optical sensors detect the bottle’s position and plastic type, signalling the controller',
+                        hint: 'Field Clue: Machines lack biological eyes—what electronic component converts light or proximity into data a controller can act on?',
+                        successMsg: 'Schema Takeaway: Sensors act as a machine’s senses, turning physical properties like light, heat, or distance into real-time electrical signals.'
+                    },
+                    {
+                        conceptId: 25,
+                        instruction: 'A glasshouse growing tomatoes uses an automated control system: when temperature sensors pass 28°C, roof vents open automatically. What defines true automation here?',
+                        visualHTML: '<div>🔄</div>',
+                        options: [
+                            'A sensor feedback loop triggers programmed actions accurately without constant switching',
+                            'Removing every human grower from the glasshouse so nobody ever checks crop health again',
+                            'Running electric roof motors nonstop all day and night regardless of indoor temperatures'
+                        ],
+                        correctAnswer: 'A sensor feedback loop triggers programmed actions accurately without constant switching',
+                        hint: 'Field Clue: Notice the cause-and-effect loop—a sensor reads a condition, compares it to a target, and triggers the right action automatically.',
+                        successMsg: 'Schema Takeaway: Automation pairs sensors, logic, and actuators in feedback loops to handle repetitive control tasks accurately 24/7.'
+                    }
+                ]
+            },
+            {
+                id: 6,
+                title: '6. The Sprout: Systems & Mahi Tahi',
+                icon: '🤝',
+                subject: 'Sprout · Maintenance, Energy & Teamwork',
+                characterId: 'svg-whio',
+                questions: [
+                    {
+                        conceptId: 26,
+                        instruction: 'A technician notices a slight rattling sound in a water-treatment pump bearing during a weekly check. Why is preventive maintenance smarter than waiting until the pump seizes?',
+                        visualHTML: '<div>🩺</div>',
+                        options: [
+                            'Replacing one worn bearing early prevents major damage, costly downtime, and outages',
+                            'Waiting until a pump completely seizes always makes replacement faster and far cheaper',
+                            'Rattling steel bearings usually reseal themselves if operators run the pump at top speed'
+                        ],
+                        correctAnswer: 'Replacing one worn bearing early prevents major damage, costly downtime, and outages',
+                        hint: 'Field Clue: Think of a tiny wobble in a bicycle wheel—does ignoring it fix the problem, or bend the whole rim?',
+                        successMsg: 'Schema Takeaway: Preventive maintenance diagnoses early wear before minor faults cascade into expensive breakdowns or unsafe failures.'
+                    },
+                    {
+                        conceptId: 27,
+                        instruction: 'Designing a regional electric ferry for Wellington Harbour requires naval architects, battery engineers, software coders, and community advisors working in mahi tahi. Why is teamwork vital?',
+                        visualHTML: '<div>🗣️</div>',
+                        options: [
+                            'Complex systems span many disciplines, so combining diverse expertise prevents blind spots',
+                            'Large engineering teams finish faster mainly because specialists never share technical plans',
+                            'One solo designer always masters hull physics, battery chemistry, code, and access ramps'
+                        ],
+                        correctAnswer: 'Complex systems span many disciplines, so combining diverse expertise prevents blind spots',
+                        hint: 'Field Clue: Could a battery chemist alone design a safe hull, navigation software, and wheelchair ramps? Think about how each specialty fits together.',
+                        successMsg: 'Schema Takeaway: Modern engineering thrives on mahi tahi—integrating diverse technical and community perspectives to build safe, inclusive systems.'
+                    },
+                    {
+                        conceptId: 28,
+                        instruction: 'Conservation volunteers need to hoist a 60-kilogram solar battery pack up to a backcountry hut platform. How does a multi-wheel compound pulley system help them lift it?',
+                        visualHTML: '<div>🪢</div>',
+                        options: [
+                            'Supporting rope strands share the load to cut pulling force, while requiring longer rope pulls',
+                            'Spinning pulley wheels reduce Earth’s gravity acting on the heavy battery pack by half',
+                            'Pulleys shorten the rope length you pull while cutting your lifting effort in half together'
+                        ],
+                        correctAnswer: 'Supporting rope strands share the load to cut pulling force, while requiring longer rope pulls',
+                        hint: 'Field Clue: Just like gears and levers, compound pulleys trade distance for force—if the load feels half as heavy, how much rope must you pull?',
+                        successMsg: 'Schema Takeaway: Compound pulleys multiply lifting force by distributing weight across multiple rope strands in exchange for pulling a longer length of rope.'
+                    },
+                    {
+                        conceptId: 29,
+                        instruction: 'Why do modern Aotearoa workshops run CNC routers and compressors on regulated electrical circuits equipped with circuit breakers rather than unprotected wires?',
+                        visualHTML: '<div>⚡</div>',
+                        options: [
+                            'Circuit breakers instantly cut current during overloads, preventing fires and shock',
+                            'Circuit breakers boost supply voltage above rated limits so motors spin twice as fast',
+                            'Electrical current only flows through copper workshop wires when breakers stay tripped'
+                        ],
+                        correctAnswer: 'Circuit breakers instantly cut current during overloads, preventing fires and shock',
+                        hint: 'Field Clue: When too much electrical current surges through a wire, it overheats rapidly—what safety device stops that surge automatically?',
+                        successMsg: 'Schema Takeaway: Reliable power delivery relies on protective devices like circuit breakers to isolate faults in milliseconds and protect people and equipment.'
+                    },
+                    {
+                        conceptId: 30,
+                        instruction: 'After installing a solar rainwater pump at a rural marae, your engineering team writes a clear illustrated operating manual and wiring diagram. Why is documentation part of the product?',
+                        visualHTML: '<div>📖</div>',
+                        options: [
+                            'It empowers local kaitiaki to operate, troubleshoot, and maintain the pump safely over time',
+                            'Manuals are printed purely to show how many complex acronyms the engineers memorised',
+                            'Once a solar pump starts running, future technicians never need wiring diagrams to fix it'
+                        ],
+                        correctAnswer: 'It empowers local kaitiaki to operate, troubleshoot, and maintain the pump safely over time',
+                        hint: 'Field Clue: Imagine inheriting a complex pump five years from now with zero instructions—what would help you service it safely?',
+                        successMsg: 'Schema Takeaway: Clear technical documentation transfers knowledge from designers to users, ensuring long-term safety, repairability, and independence.'
+                    }
+                ]
+            },
+            {
+                id: 7,
+                title: '7. The Stem: Next-Gen Robotics & Materials',
+                icon: '🚀',
+                subject: 'Stem · Industry 4.0, Cobots & Smart Alloys',
+                characterId: 'svg-tui',
+                questions: [
+                    {
+                        conceptId: 31,
+                        instruction: 'Engineers describe "Next-Generation" (Industry 4.0) factories as cyber-physical systems. What sets these smart factories apart from older 20th-century assembly lines?',
+                        visualHTML: '<div>✨</div>',
+                        options: [
+                            'Connected sensors and live analytics continuously adapt workflows and minimise scrap waste',
+                            'They ban human technicians altogether and run strictly on steam engines instead of power',
+                            'They lock tooling into one unchanging product shape for fifty straight years without updates'
+                        ],
+                        correctAnswer: 'Connected sensors and live analytics continuously adapt workflows and minimise scrap waste',
+                        hint: 'Field Clue: Older lines followed rigid fixed settings—what happens when machines share live sensor data to adjust themselves?',
+                        successMsg: 'Schema Takeaway: Next-generation manufacturing fuses physical machinery with live digital intelligence for flexible, low-waste production.'
+                    },
+                    {
+                        conceptId: 32,
+                        instruction: 'In an electric vehicle factory, why are heavy spot-welding tasks assigned to multi-axis articulated robot arms inside guarded safety cells?',
+                        visualHTML: '<div>🦾</div>',
+                        options: [
+                            'Robot arms repeat heavy, high-heat welds with sub-millimetre precision and zero fatigue',
+                            'Industrial arms improvise brand-new car frame shapes whenever they grow bored mid-shift',
+                            'Hot welding sparks never harm optical lenses or wiring, only unprotected human eyesight'
+                        ],
+                        correctAnswer: 'Robot arms repeat heavy, high-heat welds with sub-millimetre precision and zero fatigue',
+                        hint: 'Field Clue: Compare a human holding a heavy welder for eight hours versus an industrial arm programmed for exact coordinates.',
+                        successMsg: 'Schema Takeaway: Articulated industrial robots excel at heavy, hazardous, high-precision repetitive tasks, keeping human workers out of danger.'
+                    },
+                    {
+                        conceptId: 33,
+                        instruction: 'Unlike caged industrial robots, a Cobot (collaborative robot) works right beside an assembly technician without a steel fence. What safety engineering makes a Cobot safe to share a workbench with?',
+                        visualHTML: '<div>🤖</div>',
+                        options: [
+                            'Force-limiting torque sensors and rounded joints halt the arm upon unexpected contact',
+                            'Cobots are constructed entirely from lightweight cardboard so they cannot lift real tools',
+                            'Cobots only activate after every human teammate exits the workshop and dims the lights'
+                        ],
+                        correctAnswer: 'Force-limiting torque sensors and rounded joints halt the arm upon unexpected contact',
+                        hint: 'Field Clue: If a teammate accidentally bumps a Cobot’s arm, what must its sensors detect immediately to prevent bruising or pinching?',
+                        successMsg: 'Schema Takeaway: Cobots combine gentle human-safe torque sensing with machine precision, letting people handle judgment while robots assist with steady holding.'
+                    },
+                    {
+                        conceptId: 34,
+                        instruction: 'Nitinol is a "shape-memory" smart alloy used in medical stents and spacecraft hinges. What happens if you bend a cooled Nitinol wire and then gently warm it?',
+                        visualHTML: '<div>🪱</div>',
+                        options: [
+                            'Its internal crystal structure shifts back, returning the wire to its trained shape',
+                            'The cooled alloy melts permanently into a flat liquid puddle at warm room temperature',
+                            'The bent wire records spoken voice commands and broadcasts them as radio signals'
+                        ],
+                        correctAnswer: 'Its internal crystal structure shifts back, returning the wire to its trained shape',
+                        hint: 'Field Clue: Think about the phrase "shape-memory"—how does warming trigger the metal’s atoms to snap back to their trained geometry?',
+                        successMsg: 'Schema Takeaway: Smart materials respond predictably to triggers like heat, light, or voltage—enabling compact, self-deploying mechanisms.'
+                    },
+                    {
+                        conceptId: 35,
+                        instruction: 'Materials scientists study Graphene—a single-atom-thick honeycomb sheet of carbon—for future batteries and aerospace frames. Why is Graphene so prized in advanced engineering?',
+                        visualHTML: '<div>🦸</div>',
+                        options: [
+                            'Its hexagonal carbon bonds make it remarkably strong, ultralight, and highly conductive',
+                            'It is quarried as dense solid boulders that weigh noticeably more than thick lead bricks',
+                            'Its atomic lattice blocks all electrical flow completely so zero charge can pass through'
+                        ],
+                        correctAnswer: 'Its hexagonal carbon bonds make it remarkably strong, ultralight, and highly conductive',
+                        hint: 'Field Clue: Picture a flat honeycomb lattice of pure carbon atoms—why would a one-atom-thick web be both feather-light and tough?',
+                        successMsg: 'Schema Takeaway: Graphene’s atomic honeycomb architecture delivers an unmatched strength-to-weight ratio alongside super-fast electrical and thermal conductivity.'
+                    }
+                ]
+            },
+            {
+                id: 8,
+                title: '8. The Stem: Micro to Global Networks',
+                icon: '🔬',
+                subject: 'Stem · Nanotech, IoT & Circular Economy',
+                characterId: 'svg-ruru',
+                questions: [
+                    {
+                        conceptId: 36,
+                        instruction: 'Solar panel engineers apply a transparent nanocoat only billionths of a metre thick so rain beads off and washes dust away. What field engineers structures at this tiny scale?',
+                        visualHTML: '<div>🔬</div>',
+                        options: [
+                            'Nanotechnology, engineering materials at atomic and molecular scales under 100 nanometres',
+                            'Macro-construction, designing large suspension bridges spanning longer than one kilometre',
+                            'Meteorology, forecasting regional rainfall patterns without modifying solar glass surfaces'
+                        ],
+                        correctAnswer: 'Nanotechnology, engineering materials at atomic and molecular scales under 100 nanometres',
+                        hint: 'Field Clue: A nanometre is one-billionth of a metre—which branch of engineering manipulates surfaces at that microscopic scale?',
+                        successMsg: 'Schema Takeaway: Nanotechnology engineers microscopic surface textures and coatings to unlock self-cleaning glass, faster chips, and stronger composites.'
+                    },
+                    {
+                        conceptId: 37,
+                        instruction: 'In a smart dairy plant, vibration sensors on twenty pumps continuously message a central dashboard via the Industrial Internet of Things (IoT). How does this prevent sudden breakdowns?',
+                        visualHTML: '<div>📱</div>',
+                        options: [
+                            'Analytics spot unusual vibration trends early and schedule maintenance before breakdown',
+                            'IoT allows factory dairy pumps to post public social media updates for passing drivers',
+                            'Connected wireless sensors physically tighten loose steel bolts using Wi-Fi radio waves'
+                        ],
+                        correctAnswer: 'Analytics spot unusual vibration trends early and schedule maintenance before breakdown',
+                        hint: 'Field Clue: Before a motor fails, its vibration pattern changes subtly—how does live data sharing help technicians act ahead of time?',
+                        successMsg: 'Schema Takeaway: Industrial IoT connects equipment into a live nervous system, enabling predictive maintenance that saves energy and avoids emergency outages.'
+                    },
+                    {
+                        conceptId: 38,
+                        instruction: 'An Auckland surfboard manufacturer orders bio-resin from overseas, flax fibre from Canterbury, and fin boxes from Wellington. What is this coordinated network of suppliers and transport called?',
+                        visualHTML: '<div>🚛</div>',
+                        options: [
+                            'A supply chain, optimised by engineers for reliability, ethics, and lower emissions',
+                            'A gear train, connecting interlocking toothed wheels inside one mechanical gearbox',
+                            'A closed circuit, guiding steady electrical current around a lithium battery module'
+                        ],
+                        correctAnswer: 'A supply chain, optimised by engineers for reliability, ethics, and lower emissions',
+                        hint: 'Field Clue: Trace how every raw component journeys from source to factory to customer—what linked "chain" keeps materials arriving on time?',
+                        successMsg: 'Schema Takeaway: Resilient supply chains balance timing, local sourcing, and transport footprints so workshops stay stocked sustainably.'
+                    },
+                    {
+                        conceptId: 39,
+                        instruction: 'Instead of dumping aluminium offcuts into landfill, a zero-waste circular factory sorts, melts, and recasts its own shavings into fresh housing brackets. What principle drives this?',
+                        visualHTML: '<div>♻️</div>',
+                        options: [
+                            'Circular economy design, treating manufacturing scrap as continuous feedstock for parts',
+                            'Linear take-make-dispose manufacturing, where leftover offcuts go straight to landfill',
+                            'Planned obsolescence, designing parts to fail rapidly so customers repurchase brackets'
+                        ],
+                        correctAnswer: 'Circular economy design, treating manufacturing scrap as continuous feedstock for parts',
+                        hint: 'Field Clue: Compare a straight line ending at the landfill with a loop where offcuts cycle straight back into production.',
+                        successMsg: 'Schema Takeaway: Circular manufacturing eliminates landfill waste and slashes energy use—recycling aluminium uses about 95% less energy than refining new ore.'
+                    },
+                    {
+                        conceptId: 40,
+                        instruction: 'A prosthetics lab scans a young athlete’s leg in 3D and uses flexible robotic tooling to manufacture a custom-fitted running blade at affordable cost. What capability is this?',
+                        visualHTML: '<div>🎨</div>',
+                        options: [
+                            'Mass customisation, blending digital manufacturing speed with tailored individual fit',
+                            'Rigid standardisation, requiring every young athlete to wear one identical medium blade',
+                            'Traditional hand-forging, prohibiting optical 3D scanners and computer-controlled tools'
+                        ],
+                        correctAnswer: 'Mass customisation, blending digital manufacturing speed with tailored individual fit',
+                        hint: 'Field Clue: Traditional factories made identical copies cheaply; modern digital tooling adapts each unit to one person without retooling from scratch.',
+                        successMsg: 'Schema Takeaway: Digital scanning and flexible fabrication enable mass customisation—delivering personalised medical and consumer gear efficiently.'
+                    }
+                ]
+            },
+            {
+                id: 9,
+                title: '9. The Stem: Future Tech & Kaitiakitanga',
+                icon: '🛸',
+                subject: 'Stem · Drones, Biomimicry & Clean Energy',
+                characterId: 'svg-takahe',
+                questions: [
+                    {
+                        conceptId: 41,
+                        instruction: 'In a towering distribution warehouse, autonomous indoor drones scan barcode shelves 12 metres high every night. What problem do these autonomous drones solve best?',
+                        visualHTML: '<div>🚁</div>',
+                        options: [
+                            'They run fast, accurate stocktakes at height without risking human falls from lifts',
+                            'They haul ten-tonne ocean shipping containers across the Pacific in a single flight',
+                            'They replace overhead warehouse lights by glowing brightly like ceiling floodlamps'
+                        ],
+                        correctAnswer: 'They run fast, accurate stocktakes at height without risking human falls from lifts',
+                        hint: 'Field Clue: Think about what lightweight flying cameras do safely and quickly in tall aisles compared to climbing ladders.',
+                        successMsg: 'Schema Takeaway: Autonomous inventory drones improve workplace safety and stock accuracy by handling high-altitude visual inspections effortlessly.'
+                    },
+                    {
+                        conceptId: 42,
+                        instruction: 'Engineers studied the kingfisher’s sleek beak to reshape bullet train noses and study Aotearoa’s native flora for water-repellent roofs. What is this engineering discipline called?',
+                        visualHTML: '<div>🌿</div>',
+                        options: [
+                            'Biomimicry—learning time-tested structures and efficiency strategies from Te Taiao',
+                            'Archaeology—excavating ancient pottery shards to survey historic railway corridors',
+                            'Hydroponics—cultivating indoor food crops using mineral nutrient water without soil'
+                        ],
+                        correctAnswer: 'Biomimicry—learning time-tested structures and efficiency strategies from Te Taiao',
+                        hint: 'Field Clue: Break the word apart: "bio" means life, and "mimicry" means learning from and emulating nature’s brilliant solutions.',
+                        successMsg: 'Schema Takeaway: Biomimicry honours billions of years of natural evolution in Te Taiao to inspire quieter, lighter, and cleaner engineering designs.'
+                    },
+                    {
+                        conceptId: 43,
+                        instruction: 'An aircraft technician spends hours installing overhead wiring harnesses. How does wearing a lightweight passive exoskeleton vest protect their body?',
+                        visualHTML: '<div>🎒</div>',
+                        options: [
+                            'Spring struts support arm weight and shift strain away from shoulders and the back',
+                            'Rigid locks freeze the technician’s knees solid so they cannot cross the hangar floor',
+                            'Powered cables permanently replace human muscle fibres after a single workshop shift'
+                        ],
+                        correctAnswer: 'Spring struts support arm weight and shift strain away from shoulders and the back',
+                        hint: 'Field Clue: Holding your arms above your head tires your shoulders rapidly—how can a wearable mechanical frame share that load?',
+                        successMsg: 'Schema Takeaway: Ergonomic exoskeletons augment human workers by redistributing repetitive loads, reducing fatigue and long-term joint injuries.'
+                    },
+                    {
+                        conceptId: 44,
+                        instruction: 'A Southland workshop replaces old compressed-air leaks, adds rooftop solar panels, and upgrades to variable-speed motors that slow down when idle. Why does energy efficiency matter?',
+                        visualHTML: '<div>🔋</div>',
+                        options: [
+                            'Doing equal work with less power cuts carbon emissions, bills, and national grid strain',
+                            'High-efficiency motors refuse to start on cloudy winter mornings across Southland farms',
+                            'Drawing extra electricity per finished item proves a motor is built to higher standards'
+                        ],
+                        correctAnswer: 'Doing equal work with less power cuts carbon emissions, bills, and national grid strain',
+                        hint: 'Field Clue: Think about wasting power spinning a full-speed motor when nothing is being cut—what two big wins happen when you stop that waste?',
+                        successMsg: 'Schema Takeaway: Energy efficiency delivers the exact same output with far less wasted energy, protecting Papatūānuku and making factories more resilient.'
+                    },
+                    {
+                        conceptId: 45,
+                        instruction: 'Engineers in Dunedin and Wellington co-design a tidal energy buoy using Cloud CAD software instead of emailing copies back and forth. What critical problem does Cloud storage solve?',
+                        visualHTML: '<div>☁️</div>',
+                        options: [
+                            'Teams edit one live version-controlled blueprint so nobody builds an outdated revision',
+                            'Cloud servers physically float steel turbine parts through the sky between two cities',
+                            'Cloud blueprints eliminate the need for network security, passwords, or access rights'
+                        ],
+                        correctAnswer: 'Teams edit one live version-controlled blueprint so nobody builds an outdated revision',
+                        hint: 'Field Clue: Have you ever mixed up "Final_v2" and "Final_v3" files? Imagine building real steel parts from yesterday’s superseded file!',
+                        successMsg: 'Schema Takeaway: Cloud engineering platforms provide a single source of truth with version history, keeping distributed teams perfectly synchronised.'
+                    }
+                ]
+            },
+            {
+                id: 10,
+                title: '10. The Bloom: Kaitiaki Engineering Leadership',
+                icon: '👑',
+                subject: 'Bloom · Trade-Offs, Ethics & Future Vision',
+                characterId: 'svg-piwakawaka',
+                questions: [
+                    {
+                        conceptId: 46,
+                        instruction: 'Your team is designing school sports shoes. Material A is cheap but unrecyclable; Material B costs slightly more, lasts twice as long, and recycles cleanly. How should you evaluate this trade-off?',
+                        visualHTML: '<div>👟</div>',
+                        options: [
+                            'Compare full life-cycle durability, annual cost, and recyclability—favouring Material B',
+                            'Always pick the cheapest upfront sticker price even if shoes split within three months',
+                            'Ignore material budgets completely because real-world factories never face cost limits'
+                        ],
+                        correctAnswer: 'Compare full life-cycle durability, annual cost, and recyclability—favouring Material B',
+                        hint: 'Field Clue: Look past day-one price—if a shoe lasts twice as long and can be recycled, what happens to true value and landfill waste?',
+                        successMsg: 'Schema Takeaway: Skilled engineers navigate trade-offs using life-cycle thinking, balancing affordability with long-term durability and environmental impact.'
+                    },
+                    {
+                        conceptId: 47,
+                        instruction: 'Your team is configuring a Cobot assistant to help paint community playground signs alongside students. Which human-centred interface design best supports safe collaboration?',
+                        visualHTML: '<div>🤝</div>',
+                        options: [
+                            'Clear status lights, an obvious red emergency-stop button, and simple pause controls',
+                            'Hidden keyboard codes known only to coders, with zero warning before the arm moves',
+                            'Allowing the Cobot to override the student’s stop press so painting finishes earlier'
+                        ],
+                        correctAnswer: 'Clear status lights, an obvious red emergency-stop button, and simple pause controls',
+                        hint: 'Field Clue: For humans to trust working alongside a robot, what cues and override controls must be instantly clear at a glance?',
+                        successMsg: 'Schema Takeaway: Human-in-the-loop design keeps communication transparent and guarantees people always hold immediate, intuitive control.'
+                    },
+                    {
+                        conceptId: 48,
+                        instruction: 'Some classmates worry that powerful automated machines and AI controllers might make factory decisions without human oversight. What is the core principle of responsible engineering control?',
+                        visualHTML: '<div>🛡️</div>',
+                        options: [
+                            'Machines are engineered tools bounded by human safety interlocks, ethics, and oversight',
+                            'Once automated software deploys, engineers cannot inspect or revise its control logic',
+                            'Industrial robots operate most reliably when technicians disable safety sensors for speed'
+                        ],
+                        correctAnswer: 'Machines are engineered tools bounded by human safety interlocks, ethics, and oversight',
+                        hint: 'Field Clue: Who writes the code, installs the emergency interlocks, and bears ethical responsibility for how a factory operates?',
+                        successMsg: 'Schema Takeaway: Technology serves people—responsible engineers build fail-safe interlocks and transparent governance so human judgment stays in charge.'
+                    },
+                    {
+                        conceptId: 49,
+                        instruction: 'As a Kaitiaki engineer evaluating a proposed new factory beside a freshwater river, what is the golden standard of kaitiakitanga you must uphold?',
+                        visualHTML: '<div>🌍</div>',
+                        options: [
+                            'Design closed-loop water systems, clean energy, and safe jobs so whānau and awa thrive',
+                            'Prioritise fast shipping quotas today and leave river clean-up for future generations',
+                            'Construct taller timber fences around the plant so locals cannot notice outflow pipes'
+                        ],
+                        correctAnswer: 'Design closed-loop water systems, clean energy, and safe jobs so whānau and awa thrive',
+                        hint: 'Field Clue: Kaitiakitanga asks how our decisions today care for Papatūānuku and future generations—how should a factory treat a neighbouring river?',
+                        successMsg: 'Schema Takeaway: Engineering guided by kaitiakitanga unites technical excellence with stewardship—leaving communities and ecosystems healthier than we found them.'
+                    },
+                    {
+                        conceptId: 50,
+                        instruction: 'Looking ahead to Aotearoa’s next fifty years of clean transport, regenerative manufacturing, and resilient infrastructure, who holds the power to shape ethical future technology?',
+                        visualHTML: '<div>👑</div>',
+                        options: [
+                            'Curious, caring engineers like you—who test honestly and design for people and planet',
+                            'Only autonomous servers, because future engineering needs zero creativity or empathy',
+                            'Nobody—technological progress follows a fixed path communities can never influence'
+                        ],
+                        correctAnswer: 'Curious, caring engineers like you—who test honestly and design for people and planet',
+                        hint: 'Field Clue: Every breakthrough begins with human curiosity, values, and careful testing—whose choices steer what gets invented next?',
+                        successMsg: 'Schema Takeaway: You are the Chief Kaitiaki Engineer of tomorrow—combining scientific rigour, teamwork, and empathy to build a thriving Aotearoa!'
+                    }
+                ]
+            }
+        ];
+
+        const TOTAL_CONCEPTS = levelsData.reduce((sum, lvl) => sum + lvl.questions.length, 0);
+
+        /* =====================================================================
+           UTILITIES: FISHER-YATES SHUFFLE & ECO-ENGINEERING CONFETTI
+           ===================================================================== */
+        function shuffleArray(items) {
+            const arr = items.slice();
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function burstEcoConfetti(x, y) {
+            const symbols = ['🌿', '⚙️', '⭐', '📐', '✨', '🌱'];
+            for (let i = 0; i < 24; i++) {
+                const particle = document.createElement('div');
+                particle.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                particle.className = 'particle text-2xl sm:text-3xl drop-shadow-sm';
+                particle.style.left = `${x}px`;
+                particle.style.top = `${y}px`;
+
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = 75 + Math.random() * 145;
+                particle.style.setProperty('--tx', `calc(-50% + ${Math.cos(angle) * velocity}px)`);
+                particle.style.setProperty('--ty', `calc(-50% + ${Math.sin(angle) * velocity}px)`);
+                particle.style.setProperty('--rot', `${Math.random() * 360}deg`);
+
+                document.body.appendChild(particle);
+                setTimeout(() => particle.remove(), 880);
+            }
+        }
+
+        /* =====================================================================
+           HUB RENDERING, MASTERY PROGRESS & LEVEL LIFECYCLE (PHASE 7)
+           ===================================================================== */
+        function renderHub() {
+            const container = document.getElementById('map-nodes');
+            const progressBadge = document.getElementById('hub-progress-badge');
+            const qaBtn = document.getElementById('btn-qa-unlock');
+
+            if (progressBadge) {
+                progressBadge.textContent = `⭐ ${GameState.masteredConcepts.size} / ${TOTAL_CONCEPTS} Concepts · ${GameState.completedLevels.size} / ${levelsData.length} Stages`;
+            }
+            if (qaBtn) {
+                qaBtn.textContent = GameState.qaUnlockedAll ? '🔒 Lock Sequential' : '🔓 QA Unlock All';
+            }
+
+            container.innerHTML = '';
+            levelsData.forEach((level) => {
+                const isLocked = !GameState.qaUnlockedAll && level.id > GameState.unlockedLevel;
+                const isDone = GameState.completedLevels.has(level.id);
+                const masteredInLevel = level.questions.filter(q => GameState.masteredConcepts.has(q.conceptId)).length;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `game-btn p-4 sm:p-5 rounded-3xl border-4 text-left flex items-center gap-3.5 sm:gap-4 w-full ${
+                    isLocked
+                        ? 'bg-slate-100/90 border-slate-200 level-locked text-slate-400'
+                        : isDone
+                            ? 'bg-emerald-50/95 hover:bg-emerald-100/90 border-emerald-400 shadow-md'
+                            : 'bg-white/95 hover:bg-emerald-50 border-emerald-200 shadow-md'
+                }`;
+
+                const statusPill = isDone
+                    ? '<span class="shrink-0 bg-emerald-600 text-white text-xs font-extrabold px-2.5 py-1 rounded-full">✓ 5/5</span>'
+                    : isLocked
+                        ? '<span class="shrink-0 bg-slate-200 text-slate-500 text-xs font-bold px-2.5 py-1 rounded-full">Locked</span>'
+                        : `<span class="shrink-0 bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold px-2.5 py-1 rounded-full">${masteredInLevel}/5</span>`;
+
+                btn.innerHTML = `
+                    <div class="text-3xl sm:text-4xl drop-shadow-sm shrink-0">${isLocked ? '🔒' : level.icon}</div>
+                    <div class="flex-1 min-w-0">
+                        <div class="font-serif-heading text-base sm:text-xl text-slate-800 leading-snug">${level.title}</div>
+                        <div class="text-xs sm:text-sm font-bold uppercase tracking-wide mt-0.5 ${isLocked ? 'text-slate-400' : 'text-teal-700'}">${level.subject}</div>
+                    </div>
+                    ${statusPill}
+                `;
+
+                if (!isLocked) {
+                    btn.addEventListener('click', () => loadLevel(level, false));
+                }
+                container.appendChild(btn);
+            });
+        }
+
+        function renderProgressStars(level) {
+            const progressContainer = document.getElementById('level-progress');
+            if (!progressContainer || !level) return;
+            progressContainer.innerHTML = '';
+            level.questions.forEach((q) => {
+                const isMastered = GameState.masteredConcepts.has(q.conceptId);
+                const star = document.createElement('span');
+                star.textContent = '⭐';
+                star.className = `text-[11px] sm:text-lg ${isMastered ? 'star-filled' : 'star-empty'}`;
+                progressContainer.appendChild(star);
+            });
+        }
+
+        function hideFeedbackBanner() {
+            const banner = document.getElementById('feedback-banner');
+            const actionRow = document.getElementById('feedback-action-row');
+            if (banner) {
+                banner.classList.add('hidden');
+                banner.classList.remove('tts-active');
+            }
+            if (actionRow) {
+                actionRow.classList.add('hidden');
+            }
+        }
+
+        function showFeedbackBanner(type, text, isLastQuestion = false) {
+            const banner = document.getElementById('feedback-banner');
+            const label = document.getElementById('feedback-label');
+            const body = document.getElementById('feedback-text');
+            const actionRow = document.getElementById('feedback-action-row');
+            const nextBtn = document.getElementById('btn-next-inquiry');
+            if (!banner || !label || !body) return;
+
+            banner.classList.remove(
+                'hidden',
+                'bg-amber-50', 'border-amber-300', 'text-amber-950',
+                'bg-emerald-50', 'border-emerald-400', 'text-emerald-950'
+            );
+
+            if (type === 'hint') {
+                banner.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-950');
+                label.textContent = '🔎 Diagnostic Field Clue';
+                label.className = 'font-extrabold text-xs sm:text-sm uppercase tracking-wider mb-1 text-amber-800';
+                if (actionRow) actionRow.classList.add('hidden');
+            } else {
+                banner.classList.add('bg-emerald-50', 'border-emerald-400', 'text-emerald-950');
+                label.textContent = '✨ Engineering Schema Takeaway';
+                label.className = 'font-extrabold text-xs sm:text-sm uppercase tracking-wider mb-1 text-emerald-700';
+                if (actionRow && nextBtn) {
+                    nextBtn.textContent = isLastQuestion ? 'Complete Stage 🌟' : 'Next Inquiry ➜';
+                    actionRow.classList.remove('hidden');
+                }
+            }
+
+            body.textContent = text;
+        }
+
+        function loadLevel(level, isNextQuestion = false) {
+            clearPendingTimers();
+            hideLoadingOverlayImmediate();
+            SpeechEngine.stop();
+
+            GameState.currentLevelObj = level;
+            GameState.currentScreen = 'level';
+            GameState.currentQuestionSolved = false;
+            GameState.hasAdvancedCurrentQuestion = false;
+
+            if (!isNextQuestion) {
+                GameState.currentQuestionIndex = 0;
+                document.getElementById('screen-hub').classList.replace('slide-in-right', 'slide-out-left');
+                document.getElementById('screen-level').classList.replace('slide-out-right', 'slide-in-right');
+            }
+
+            hideFeedbackBanner();
+            renderProgressStars(level);
+
+            const currentQ = level.questions[GameState.currentQuestionIndex];
+
+            document.getElementById('level-stage-tag').textContent = `${level.title} · Concept #${currentQ.conceptId} (${GameState.currentQuestionIndex + 1} of ${level.questions.length})`;
+            document.getElementById('level-instruction').textContent = currentQ.instruction;
+            document.getElementById('level-visual').innerHTML = currentQ.visualHTML;
+
+            const charEl = document.getElementById('level-character');
+            const svgTemplate = document.getElementById(level.characterId);
+            charEl.innerHTML = svgTemplate ? svgTemplate.innerHTML : '';
+            charEl.className = 'z-10 transform scale-90 sm:scale-100 origin-bottom filter drop-shadow-lg animate-float';
+
+            const optionsContainer = document.getElementById('level-options');
+            optionsContainer.innerHTML = '';
+
+            const pastelPalettes = [
+                { card: 'bg-emerald-50/95 border-emerald-300 text-emerald-950 hover:bg-emerald-100/90', listen: 'bg-emerald-600 hover:bg-emerald-500 text-white' },
+                { card: 'bg-teal-50/95 border-teal-300 text-teal-950 hover:bg-teal-100/90', listen: 'bg-teal-600 hover:bg-teal-500 text-white' },
+                { card: 'bg-amber-50/95 border-amber-300 text-amber-950 hover:bg-amber-100/90', listen: 'bg-amber-500 hover:bg-amber-400 text-white' }
+            ];
+
+            const shuffledOptions = shuffleArray(currentQ.options);
+
+            shuffledOptions.forEach((optText, idx) => {
+                const palette = pastelPalettes[idx % pastelPalettes.length];
+
+                const row = document.createElement('div');
+                row.className = 'flex items-stretch gap-2 w-full';
+
+                const optBtn = document.createElement('button');
+                optBtn.type = 'button';
+                optBtn.dataset.option = optText;
+                optBtn.className = `option-choice-btn game-btn ${palette.card} font-bold text-base sm:text-xl py-3.5 px-4 sm:py-4 sm:px-6 rounded-2xl border-4 flex-1 min-h-[72px] text-left whitespace-normal break-words leading-snug flex items-center shadow-md`;
+                const span = document.createElement('span');
+                span.textContent = optText;
+                optBtn.appendChild(span);
+                optBtn.addEventListener('click', () => checkAnswer(optText, level, optBtn));
+
+                const listenBtn = document.createElement('button');
+                listenBtn.type = 'button';
+                listenBtn.dataset.silentClick = 'true';
+                listenBtn.className = `game-btn ${palette.listen} rounded-2xl border-4 border-white w-12 sm:w-14 shrink-0 flex items-center justify-center text-lg sm:text-xl shadow-md`;
+                listenBtn.title = 'Listen to this option (tap again to stop)';
+                listenBtn.setAttribute('aria-label', `Listen to option ${idx + 1}`);
+                listenBtn.textContent = '🔊';
+                listenBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    SpeechEngine.toggleSpeak(optText, optBtn, `opt-${currentQ.conceptId}-${idx}`);
+                });
+
+                row.appendChild(optBtn);
+                row.appendChild(listenBtn);
+                optionsContainer.appendChild(row);
+            });
+
+            const playArea = document.getElementById('level-playarea');
+            if (playArea) playArea.scrollTop = 0;
+        }
+
+        function checkAnswer(selected, level, btnElement) {
+            if (GameState.isTransitioning || GameState.currentQuestionSolved) return;
+            const currentQ = level.questions[GameState.currentQuestionIndex];
+            const allChoiceBtns = document.querySelectorAll('.option-choice-btn');
+            const banner = document.getElementById('feedback-banner');
+
+            if (selected === currentQ.correctAnswer) {
+                GameState.currentQuestionSolved = true;
+                GameState.masteredConcepts.add(currentQ.conceptId);
+                renderProgressStars(level);
+
+                SoundManager.playSuccess();
+                allChoiceBtns.forEach(b => { b.disabled = true; });
+
+                btnElement.className = 'option-choice-btn game-btn bg-emerald-500 border-emerald-600 text-white font-extrabold text-base sm:text-xl py-3.5 px-4 sm:py-4 sm:px-6 rounded-2xl border-4 flex-1 min-h-[72px] text-left whitespace-normal break-words leading-snug flex items-center shadow-xl scale-[1.015] transition-transform duration-200';
+
+                const rect = btnElement.getBoundingClientRect();
+                burstEcoConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+                const charEl = document.getElementById('level-character');
+                charEl.classList.remove('animate-float');
+                charEl.classList.add('animate-bounce-fast');
+
+                const isLastQuestion = GameState.currentQuestionIndex >= level.questions.length - 1;
+                showFeedbackBanner('success', currentQ.successMsg, isLastQuestion);
+                SpeechEngine.speak(`Ka pai! ${currentQ.successMsg}`, banner, `feedback-${currentQ.conceptId}`);
+            } else {
+                SoundManager.playError();
+
+                const originalClass = btnElement.className;
+                btnElement.className = 'option-choice-btn game-btn bg-rose-500 border-rose-600 text-white font-bold text-base sm:text-xl py-3.5 px-4 sm:py-4 sm:px-6 rounded-2xl border-4 flex-1 min-h-[72px] text-left whitespace-normal break-words leading-snug flex items-center shadow-md';
+                setTimeout(() => { btnElement.className = originalClass; }, 520);
+
+                const charEl = document.getElementById('level-character');
+                charEl.classList.remove('animate-float');
+                void charEl.offsetWidth;
+                charEl.classList.add('error-shake');
+                setTimeout(() => {
+                    charEl.classList.remove('error-shake');
+                    charEl.classList.add('animate-float');
+                }, 420);
+
+                showFeedbackBanner('hint', currentQ.hint, false);
+                SpeechEngine.speak(currentQ.hint, banner, `hint-${currentQ.conceptId}`);
+            }
+        }
+
+        /* Idempotent Self-Paced Advance (Phase 3 · Sweller CLT Germane Protection) */
+        function advanceFromSolvedQuestion() {
+            if (
+                !GameState.currentQuestionSolved ||
+                GameState.hasAdvancedCurrentQuestion ||
+                GameState.isTransitioning ||
+                !GameState.currentLevelObj
+            ) {
+                return;
+            }
+
+            GameState.hasAdvancedCurrentQuestion = true;
+            GameState.isTransitioning = true;
+            SpeechEngine.stop();
+
+            const level = GameState.currentLevelObj;
+
+            if (GameState.currentQuestionIndex < level.questions.length - 1) {
+                const loader = document.getElementById('loading-overlay');
+                loader.classList.remove('hidden');
+                loader.classList.add('flex', 'pointer-events-auto');
+                scheduleTimer(() => loader.classList.remove('opacity-0'), 15);
+
+                scheduleTimer(() => {
+                    GameState.currentQuestionIndex++;
+                    loadLevel(level, true);
+                }, 480);
+            } else {
+                GameState.completedLevels.add(level.id);
+                if (GameState.unlockedLevel === level.id && level.id < levelsData.length) {
+                    GameState.unlockedLevel++;
+                }
+
+                GameState.isTransitioning = false;
+                if (level.id === levelsData.length) {
+                    const finaleKakapo = document.getElementById('finale-kakapo');
+                    const kakapoTpl = document.getElementById('svg-kakapo');
+                    if (finaleKakapo && kakapoTpl) finaleKakapo.innerHTML = kakapoTpl.innerHTML;
+
+                    const modal = document.getElementById('modal-finale');
+                    modal.classList.remove('hidden');
+                    scheduleTimer(() => document.getElementById('finale-box').classList.remove('scale-90'), 15);
+                    SpeechEngine.speak(
+                        "Tino pai rawa atu! You completed all 50 challenges in Kākāpō's Advanced Engineering Journey!",
+                        null,
+                        'finale-msg'
+                    );
+                } else {
+                    document.getElementById('success-title').textContent = `Ka pai! Level ${level.id} Complete!`;
+                    document.getElementById('success-msg').textContent = `You have mastered "${level.title}" and unlocked the next stage of Aotearoa's engineering workshops.`;
+                    const modal = document.getElementById('modal-success');
+                    modal.classList.remove('hidden');
+                    scheduleTimer(() => document.getElementById('success-box').classList.remove('scale-90'), 15);
+                    SpeechEngine.speak(
+                        `Ka pai! Level ${level.id} complete! You unlocked the next engineering stage.`,
+                        null,
+                        'stage-complete'
+                    );
+                }
+            }
+        }
+
+        function returnToHub() {
+            clearPendingTimers();
+            hideLoadingOverlayImmediate();
+            SpeechEngine.stop();
+
+            GameState.currentScreen = 'hub';
+            GameState.currentQuestionSolved = false;
+            GameState.hasAdvancedCurrentQuestion = false;
+
+            document.getElementById('screen-level').classList.replace('slide-in-right', 'slide-out-right');
+            document.getElementById('screen-hub').classList.replace('slide-out-left', 'slide-in-right');
+            renderHub();
+        }
+
+        function restartJourneyAndResetQa() {
+            document.getElementById('finale-box').classList.add('scale-90');
+            setTimeout(() => document.getElementById('modal-finale').classList.add('hidden'), 180);
+
+            GameState.unlockedLevel = 1;
+            GameState.qaUnlockedAll = false;
+            GameState.completedLevels.clear();
+            GameState.masteredConcepts.clear();
+
+            returnToHub();
+        }
+
+        function closeEducatorModal() {
+            const modal = document.getElementById('modal-educator');
+            const box = document.getElementById('educator-box');
+            if (!modal || modal.classList.contains('hidden')) return;
+            SpeechEngine.stop();
+            box.classList.add('scale-90');
+            setTimeout(() => modal.classList.add('hidden'), 180);
+        }
+
+        /* =====================================================================
+           SINGLE-BOUND INITIALIZATION (ZERO DUPLICATE EVENT LISTENERS)
+           ===================================================================== */
+        window.addEventListener('DOMContentLoaded', () => {
+            // Render Flagship Kākāpō SVG on Hub Header
+            const hubBadge = document.getElementById('hub-kakapo-badge');
+            const kakapoTpl = document.getElementById('svg-kakapo');
+            if (hubBadge && kakapoTpl) {
+                hubBadge.innerHTML = kakapoTpl.innerHTML;
+                const svg = hubBadge.querySelector('svg');
+                if (svg) svg.setAttribute('class', 'w-full h-full drop-shadow-md');
+            }
+
+            // Initialize Voices & Speed Display
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.onvoiceschanged = () => SpeechEngine.loadVoices();
+                SpeechEngine.loadVoices();
+            }
+            SpeechEngine.updateSpeedUI();
+
+            // Hub QA Unlock Toggle
+            document.getElementById('btn-qa-unlock').addEventListener('click', () => {
+                GameState.qaUnlockedAll = !GameState.qaUnlockedAll;
+                renderHub();
+            });
+
+            // Unblocked Back Button & Modal Transitions
+            document.getElementById('btn-back').addEventListener('click', returnToHub);
+
+            document.getElementById('btn-next-inquiry').addEventListener('click', () => {
+                advanceFromSolvedQuestion();
+            });
+
+            document.getElementById('btn-listen-feedback').addEventListener('click', () => {
+                const text = document.getElementById('feedback-text').textContent;
+                const banner = document.getElementById('feedback-banner');
+                if (text) SpeechEngine.toggleSpeak(text, banner, 'feedback-replay');
+            });
+
+            document.getElementById('btn-next').addEventListener('click', () => {
+                document.getElementById('success-box').classList.add('scale-90');
+                setTimeout(() => document.getElementById('modal-success').classList.add('hidden'), 180);
+                returnToHub();
+            });
+
+            document.getElementById('btn-restart').addEventListener('click', restartJourneyAndResetQa);
+
+            // Top-bar Speech Toggle
+            document.getElementById('btn-speech').addEventListener('click', () => {
+                if (GameState.currentScreen === 'hub') {
+                    SpeechEngine.toggleSpeak(
+                        "Kākāpō's Advanced Engineering Journey. " + document.getElementById('hub-instruction').textContent,
+                        null,
+                        'hub-intro'
+                    );
+                } else if (GameState.currentScreen === 'level' && GameState.currentLevelObj) {
+                    const q = GameState.currentLevelObj.questions[GameState.currentQuestionIndex];
+                    SpeechEngine.toggleSpeak(q.instruction, document.getElementById('instruction-box'), `prompt-${q.conceptId}`);
+                }
+            });
+
+            const instructionBox = document.getElementById('instruction-box');
+            const toggleCurrentPrompt = () => {
+                if (GameState.currentScreen === 'level' && GameState.currentLevelObj) {
+                    const q = GameState.currentLevelObj.questions[GameState.currentQuestionIndex];
+                    SpeechEngine.toggleSpeak(q.instruction, instructionBox, `prompt-${q.conceptId}`);
+                }
+            };
+            instructionBox.addEventListener('click', toggleCurrentPrompt);
+            instructionBox.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    toggleCurrentPrompt();
+                }
+            });
+
+            // Top-bar Speed, Decoupled SFX & Music Controls
+            document.getElementById('btn-speed').addEventListener('click', () => {
+                SpeechEngine.cycleSpeed();
+            });
+            document.getElementById('btn-sfx').addEventListener('click', () => {
+                SoundManager.toggleSfx();
+            });
+            document.getElementById('btn-music').addEventListener('click', () => {
+                SoundManager.toggleMusic();
+            });
+
+            // Educator Notes Modal (Speech-Halt + Transition Lock Guard + Voice Controls)
+            document.getElementById('btn-educator').addEventListener('click', () => {
+                if (GameState.isTransitioning) return;
+                SpeechEngine.stop();
+                SpeechEngine.loadVoices();
+                document.getElementById('modal-educator').classList.remove('hidden');
+                setTimeout(() => document.getElementById('educator-box').classList.remove('scale-90'), 15);
+            });
+
+            document.getElementById('btn-close-educator').addEventListener('click', closeEducatorModal);
+
+            document.getElementById('voice-select').addEventListener('change', (e) => {
+                const chosen = SpeechEngine.availableEnglishVoices.find(v => v.voiceURI === e.target.value);
+                if (chosen) {
+                    SpeechEngine.selectedVoice = chosen;
+                    SpeechEngine.updateActiveVoiceBadge();
+                }
+            });
+
+            document.querySelectorAll('.speed-opt-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    SpeechEngine.setSpeedByRate(parseFloat(btn.dataset.speed));
+                });
+            });
+
+            document.getElementById('btn-test-voice').addEventListener('click', () => {
+                SpeechEngine.toggleSpeak(
+                    "Kia ora! Welcome to Kākāpō's Advanced Engineering Journey in Aotearoa. As a Junior Kaitiaki, you will test Biomimicry, Cobots, Graphene, Nitinol, CNC machines, and circular zero-waste factories.",
+                    null,
+                    'test-voice'
+                );
+            });
+
+            // Keyboard Shortcuts: Escape closes Educator Notes; Enter advances solved inquiry cleanly
+            document.addEventListener('keydown', (e) => {
+                const educatorModal = document.getElementById('modal-educator');
+                if (e.key === 'Escape' && educatorModal && !educatorModal.classList.contains('hidden')) {
+                    closeEducatorModal();
+                    return;
+                }
+                if (
+                    e.key === 'Enter' &&
+                    GameState.currentScreen === 'level' &&
+                    GameState.currentQuestionSolved &&
+                    educatorModal &&
+                    educatorModal.classList.contains('hidden')
+                ) {
+                    const activeTag = document.activeElement ? document.activeElement.tagName : '';
+                    if (activeTag !== 'BUTTON' && activeTag !== 'SELECT') {
+                        e.preventDefault();
+                        advanceFromSolvedQuestion();
+                    }
+                }
+            });
+
+            // Gentle UI click chime for non-silent game buttons
+            document.body.addEventListener('click', (e) => {
+                const btn = e.target.closest('.game-btn');
+                if (btn && btn.dataset.silentClick !== 'true') {
+                    SoundManager.playClick();
+                }
+            });
+
+            renderHub();
+        });
+    </script>
+</body>
+</html>
